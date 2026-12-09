@@ -297,17 +297,12 @@
           <p class="font-bold text-sm text-slate-700">1. Pilih File CSV Mutasi Bank Mandiri RT 05</p>
           <input type="file" id="fileCsvInput" accept=".csv" onchange="bacaPreviewCSV()" class="mt-3 text-xs">
         </div>
-        <div id="areaPreviewCsv" class="hidden space-y-3">
+                <div id="areaPreviewCsv" class="hidden space-y-3">
           <div class="flex justify-between items-center bg-slate-100 p-3 rounded-xl">
             <span class="text-xs font-bold text-slate-700" id="infoJumlahPreview">0 transaksi</span>
-            <label class="text-xs font-bold text-blue-700"><input type="checkbox" id="chkPilihSemuaCsv" checked onchange="toggleSemuaCsv(this.checked)"> Centang Semua</label>
+            <label class="text-xs font-bold text-blue-700 cursor-pointer flex items-center gap-1.5"><input type="checkbox" id="chkPilihSemuaCsv" checked onchange="toggleSemuaCsv(this.checked)"> Centang Semua</label>
           </div>
-          <div class="overflow-x-auto border border-slate-200 rounded-xl" style="max-height:340px;">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-900 text-white"><tr><th class="p-2">Pilih</th><th class="p-2">Tanggal</th><th class="p-2">Uraian</th><th class="p-2">COA</th><th class="p-2 text-right">Masuk</th><th class="p-2 text-right">Keluar</th></tr></thead>
-              <tbody id="tbodyPreviewCsv" class="bg-white"></tbody>
-            </table>
-          </div>
+          <div id="listPreviewCsv" class="space-y-3 overflow-y-auto pr-1" style="max-height:420px;"></div>
           <button onclick="kirimTerpilihCSV()" class="w-full py-3.5 bg-emerald-600 text-white font-extrabold rounded-xl text-sm shadow">💾 SIMPAN TERCENTANG KE BUKU BANK</button>
         </div>
       </div>
@@ -1123,7 +1118,7 @@
 
     let dataPreviewCsv = [];
 
-    function bacaPreviewCSV() {
+     function bacaPreviewCSV() {
       const inputEl = document.getElementById('fileCsvInput');
       const file = inputEl.files ? inputEl.files.item(0) : null;
       if (!file) return;
@@ -1157,8 +1152,8 @@
           }
         });
 
-        const tbody = document.getElementById('tbodyPreviewCsv');
-        tbody.innerHTML = '';
+        const wadahKartu = document.getElementById('listPreviewCsv');
+        wadahKartu.innerHTML = '';
 
         if (dataPreviewCsv.length === 0) {
           document.getElementById('areaPreviewCsv').classList.add('hidden');
@@ -1168,16 +1163,29 @@
         const opsiCOA = (masterData.coa || []).map(c => `<option value="${c.kode}|${c.nama}">${c.kode} - ${c.nama}</option>`).join('');
 
         dataPreviewCsv.forEach((item, idx) => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td class="p-2 text-center"><input type="checkbox" class="chk-baris-csv" data-idx="${idx}" checked></td>
-            <td class="p-2 whitespace-nowrap font-semibold">${item.tanggal}</td>
-            <td class="p-2"><input type="text" id="uraianCsv_${idx}" value="${item.uraian.replace(/"/g, '&quot;')}" class="w-full text-xs p-1.5 border border-slate-200 rounded-lg"></td>
-            <td class="p-2"><select id="coaCsv_${idx}" class="text-xs p-1.5 border border-slate-200 rounded-lg">${opsiCOA}</select></td>
-            <td class="p-2 text-right font-bold text-emerald-600 whitespace-nowrap">${item.debit > 0 ? 'Rp ' + item.debit.toLocaleString('id-ID') : '-'}</td>
-            <td class="p-2 text-right font-bold text-rose-600 whitespace-nowrap">${item.kredit > 0 ? 'Rp ' + item.kredit.toLocaleString('id-ID') : '-'}</td>
+          const isMasuk = item.debit > 0;
+          const badgeNominal = isMasuk
+            ? `<span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">+ Rp ${item.debit.toLocaleString('id-ID')}</span>`
+            : `<span class="text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">- Rp ${item.kredit.toLocaleString('id-ID')}</span>`;
+
+          const card = document.createElement('div');
+          card.className = 'p-3.5 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-2.5';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" class="chk-baris-csv w-4 h-4 accent-emerald-600" data-idx="${idx}" checked>
+                <span>${item.tanggal}</span>
+              </label>
+              ${badgeNominal}
+            </div>
+            <div>
+              <input type="text" id="uraianCsv_${idx}" value="${item.uraian.replace(/"/g, '&quot;')}" class="w-full text-xs font-medium text-slate-800 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-400 outline-none">
+            </div>
+            <div>
+              <select id="coaCsv_${idx}" class="w-full text-xs font-semibold text-slate-700 px-3 py-2 bg-white border border-slate-200 rounded-xl">${opsiCOA}</select>
+            </div>
           `;
-          tbody.appendChild(tr);
+          wadahKartu.appendChild(card);
 
           const selEl = document.getElementById(`coaCsv_${idx}`);
           for (let opt of selEl.options) {
