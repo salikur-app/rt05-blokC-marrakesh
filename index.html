@@ -1164,9 +1164,9 @@
 
         dataPreviewCsv.forEach((item, idx) => {
           const isMasuk = item.debit > 0;
-          const badgeNominal = isMasuk
-            ? `<span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">+ Rp ${item.debit.toLocaleString('id-ID')}</span>`
-            : `<span class="text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">- Rp ${item.kredit.toLocaleString('id-ID')}</span>`;
+            const badgeNominal = isMasuk
+            ? `<span style="background-color:#dcfce7 !important; color:#047857 !important; border:1px solid #86efac !important; font-weight:800; font-size:12px; padding:4px 10px; border-radius:8px;">+ Rp ${item.debit.toLocaleString('id-ID')}</span>`
+            : `<span style="background-color:#fee2e2 !important; color:#dc2626 !important; border:1px solid #fca5a5 !important; font-weight:800; font-size:12px; padding:4px 10px; border-radius:8px;">- Rp ${item.kredit.toLocaleString('id-ID')}</span>`;
 
           const card = document.createElement('div');
           card.className = 'p-3.5 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-2.5';
