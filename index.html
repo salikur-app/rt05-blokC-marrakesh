@@ -1192,9 +1192,10 @@
         const tbody = document.getElementById('tbodyPreviewCsv');
         tbody.innerHTML = '';
 
-        if (dataPreviewCsv.length === 0) {
-          document.getElementById('areaPreviewCsv').classList.add('hidden');
-          return alert('Tidak ditemukan baris transaksi yang valid pada file mutasi tersebut.');
+const tbody = document.getElementById('tbodyPreviewCsv');
+if (!tbody) return alert('Elemen tabel tbodyPreviewCsv belum ditemukan, silakan muat ulang halaman (Ctrl + Shift + R).');
+tbody.innerHTML = '';
+
         }
 
         const opsiCOA = (masterData.coa || []).map(c => `<option value="${c.kode}|${c.nama}">${c.kode} - ${c.nama}</option>`).join('');
