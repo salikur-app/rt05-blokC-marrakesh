@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kas RT 05 Blok C - De Marrakesh</title>
+    <script src="https://sheetjs.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background-color: #f1f5f9; color: #1e293b; padding-bottom: 3rem; }
@@ -305,11 +306,11 @@
       </form>
 
       <div id="panelCsv" class="p-6 hidden space-y-4">
-        <div class="border border-blue-200 bg-blue-50 rounded-2xl p-5 text-center">
-          <p class="font-bold text-sm text-slate-700">1. Pilih File CSV Mutasi Bank Mandiri RT 05</p>
-          <input type="file" id="fileCsvInput" accept=".csv" onchange="bacaPreviewCSV()" class="mt-3 text-xs">
+             <div class="border border-blue-200 bg-blue-50 rounded-2xl p-5 text-center">
+          <p class="font-bold text-sm text-slate-700">1. Pilih File Mutasi Bank Mandiri RT 05 (.CSV / .XLS / .XLSX)</p>
+          <input type="file" id="fileCsvInput" accept=".csv,.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="bacaPreviewCSV()" class="mt-3 text-xs">
         </div>
-                <div id="areaPreviewCsv" class="hidden space-y-3">
+             <div id="areaPreviewCsv" class="hidden space-y-3">
           <div class="flex justify-between items-center bg-slate-100 p-3 rounded-xl">
             <span class="text-xs font-bold text-slate-700" id="infoJumlahPreview">0 transaksi</span>
             <label class="text-xs font-bold text-blue-700 cursor-pointer flex items-center gap-1.5"><input type="checkbox" id="chkPilihSemuaCsv" checked onchange="toggleSemuaCsv(this.checked)"> Centang Semua</label>
@@ -1100,25 +1101,40 @@
       const file = inputEl.files ? inputEl.files.item(0) : null;
       if (!file) return;
 
+      const isExcel = /\.(xls|xlsx)$/i.test(file.name);
       const reader = new FileReader();
+
       reader.onload = function(e) {
-        const rawText = e.target.result.replace(/\u0000/g, '');
-        const lines = rawText.split(/\r?\n/).filter(l => l.trim());
+        let semuaBarisCols = [];
+
+        if (isExcel && typeof XLSX !== 'undefined') {
+          const dataUint8 = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(dataUint8, { type: 'array', raw: false });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          semuaBarisCols = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+        } else {
+          const rawText = String(e.target.result || "").replace(/\u0000/g, '');
+          const lines = rawText.split(/\r?\n/).filter(l => l.trim());
+          lines.forEach(line => {
+            const sep = line.includes(';') ? ';' : ',';
+            semuaBarisCols.push(parseBarisCSV(line, sep));
+          });
+        }
+
         dataPreviewCsv = [];
 
-        lines.forEach(line => {
-          const sep = line.includes(';') ? ';' : ',';
-          const cols = parseBarisCSV(line, sep);
+        semuaBarisCols.forEach(rowCols => {
+          const cols = rowCols.map(c => String(c ?? "").trim());
           const idxTgl = cols.findIndex(c => /\d{1,2}\s+[A-Za-z]+\s+\d{4}/.test(c) || /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(c));
           if (idxTgl === -1) return;
 
-          const postDate = cols.at(idxTgl);
-          const remarks = cols.at(idxTgl + 1) || "";
-          const addDesc = cols.at(idxTgl + 2) || "";
+          const postDate = cols[idxTgl];
+          const remarks = cols[idxTgl + 1] || "";
+          const addDesc = cols[idxTgl + 2] || "";
           let uraian = (addDesc || remarks).replace(/\s+/g, ' ').trim();
 
-          const masukRT = parseAngkaMandiri(cols.at(idxTgl + 3));
-          const keluarRT = parseAngkaMandiri(cols.at(idxTgl + 4));
+          const masukRT = parseAngkaMandiri(cols[idxTgl + 3]);
+          const keluarRT = parseAngkaMandiri(cols[idxTgl + 4]);
 
           let kodeCOA = masukRT > 0 ? "4.01" : "8.02";
           if (keluarRT === 2500 || uraian.toUpperCase().includes('ADMIN') || remarks.startsWith('99102')) kodeCOA = "7.03";
@@ -1129,40 +1145,27 @@
           }
         });
 
-        const wadahKartu = document.getElementById('listPreviewCsv');
-        wadahKartu.innerHTML = '';
+        const tbody = document.getElementById('tbodyPreviewCsv');
+        tbody.innerHTML = '';
 
         if (dataPreviewCsv.length === 0) {
           document.getElementById('areaPreviewCsv').classList.add('hidden');
-          return alert('Tidak ditemukan baris transaksi yang valid pada file CSV tersebut.');
+          return alert('Tidak ditemukan baris transaksi yang valid pada file mutasi tersebut.');
         }
 
         const opsiCOA = (masterData.coa || []).map(c => `<option value="${c.kode}|${c.nama}">${c.kode} - ${c.nama}</option>`).join('');
 
         dataPreviewCsv.forEach((item, idx) => {
-          const isMasuk = item.debit > 0;
-            const badgeNominal = isMasuk
-            ? `<span style="background-color:#dcfce7 !important; color:#047857 !important; border:1px solid #86efac !important; font-weight:800; font-size:12px; padding:4px 10px; border-radius:8px;">+ Rp ${item.debit.toLocaleString('id-ID')}</span>`
-            : `<span style="background-color:#fee2e2 !important; color:#dc2626 !important; border:1px solid #fca5a5 !important; font-weight:800; font-size:12px; padding:4px 10px; border-radius:8px;">- Rp ${item.kredit.toLocaleString('id-ID')}</span>`;
-
-          const card = document.createElement('div');
-          card.className = 'p-3.5 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-2.5';
-          card.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
-              <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                <input type="checkbox" class="chk-baris-csv w-4 h-4 accent-emerald-600" data-idx="${idx}" checked>
-                <span>${item.tanggal}</span>
-              </label>
-              ${badgeNominal}
-            </div>
-            <div>
-              <input type="text" id="uraianCsv_${idx}" value="${item.uraian.replace(/"/g, '&quot;')}" class="w-full text-xs font-medium text-slate-800 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-400 outline-none">
-            </div>
-            <div>
-              <select id="coaCsv_${idx}" class="w-full text-xs font-semibold text-slate-700 px-3 py-2 bg-white border border-slate-200 rounded-xl">${opsiCOA}</select>
-            </div>
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="p-2 text-center"><input type="checkbox" class="chk-baris-csv" data-idx="${idx}" checked></td>
+            <td class="p-2 whitespace-nowrap font-semibold">${item.tanggal}</td>
+            <td class="p-2"><input type="text" id="uraianCsv_${idx}" value="${item.uraian.replace(/"/g, '&quot;')}" class="w-full text-xs p-1.5 border border-slate-200 rounded-lg"></td>
+            <td class="p-2"><select id="coaCsv_${idx}" class="text-xs p-1.5 border border-slate-200 rounded-lg">${opsiCOA}</select></td>
+            <td class="p-2 text-right font-bold text-emerald-600 whitespace-nowrap">${item.debit > 0 ? 'Rp ' + item.debit.toLocaleString('id-ID') : '-'}</td>
+            <td class="p-2 text-right font-bold text-rose-600 whitespace-nowrap">${item.kredit > 0 ? 'Rp ' + item.kredit.toLocaleString('id-ID') : '-'}</td>
           `;
-          wadahKartu.appendChild(card);
+          tbody.appendChild(tr);
 
           const selEl = document.getElementById(`coaCsv_${idx}`);
           for (let opt of selEl.options) {
@@ -1173,7 +1176,12 @@
         document.getElementById('infoJumlahPreview').innerText = `${dataPreviewCsv.length} transaksi terbaca (centang yang ingin disimpan)`;
         document.getElementById('areaPreviewCsv').classList.remove('hidden');
       };
-      reader.readAsText(file);
+
+      if (isExcel) {
+        reader.readAsArrayBuffer(file);
+      } else {
+        reader.readAsText(file);
+      }
     }
 
     function toggleSemuaCsv(status) {
