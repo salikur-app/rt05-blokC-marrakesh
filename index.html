@@ -1116,7 +1116,48 @@
           const dataUint8 = new Uint8Array(e.target.result);
           const workbook = XLSX.read(dataUint8, { type: 'array', raw: false });
           const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          semuaBarisCols = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+                  semuaBarisCols.forEach(rowCols => {
+          const cols = rowCols.map(c => String(c ?? "").trim()).filter(c => c !== "");
+          if (cols.length < 3) return;
+
+          const idxTgl = cols.findIndex(c => /\d{1,2}\s+[A-Za-z]+\s+\d{4}/.test(c) || /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(c));
+          if (idxTgl === -1) return;
+
+          const postDate = cols[idxTgl];
+
+          // Ambil semua kolom angka di sebelah kanan tanggal (biasanya Debit, Kredit, dan Saldo)
+          const kolomAngka = [];
+          const kolomTeks = [];
+          for (let i = idxTgl + 1; i < cols.length; i++) {
+            const valStr = cols[i];
+            const isAngka = /^[0-9.,\-\s]+$/.test(valStr) && /[0-9]/.test(valStr) && valStr.length <= 20;
+            if (isAngka) {
+              kolomAngka.push(parseAngkaMandiri(valStr));
+            } else {
+              kolomTeks.push(valStr);
+            }
+          }
+
+          let uraian = kolomTeks.join(' ').replace(/\s+/g, ' ').trim() || "Mutasi Rekening Mandiri";
+
+          // Jika ada 3 kolom angka (Debit, Kredit, Saldo), ambil 2 pertama; jika 2 kolom angka, ambil keduanya
+          let masukRT = 0, keluarRT = 0;
+          if (kolomAngka.length >= 2) {
+            masukRT = kolomAngka[0] || 0;
+            keluarRT = kolomAngka[1] || 0;
+          } else if (kolomAngka.length === 1) {
+            masukRT = kolomAngka[0] || 0;
+          }
+
+          let kodeCOA = masukRT > 0 ? "4.01" : "8.02";
+          if (keluarRT === 2500 || uraian.toUpperCase().includes('ADMIN')) kodeCOA = "7.03";
+          else if (uraian.toLowerCase().includes('paguyuban')) kodeCOA = "5.10";
+
+          if (masukRT > 0 || keluarRT > 0) {
+            dataPreviewCsv.push({ tanggal: postDate, uraian: uraian, debit: masukRT, kredit: keluarRT, kodeCOA: kodeCOA });
+          }
+        });
+
         } else {
           const rawText = String(e.target.result || "").replace(/\u0000/g, '');
           const lines = rawText.split(/\r?\n/).filter(l => l.trim());
