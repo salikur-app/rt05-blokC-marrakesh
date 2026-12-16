@@ -220,6 +220,21 @@
         <button id="subTabSatuan" onclick="switchSubTab('satuan')" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow">✍️ Input Satuan</button>
         <button id="subTabCsv" onclick="switchSubTab('csv')" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-white border border-slate-200">📂 Import CSV</button>        <button id="subTabCekRumah" onclick="switchSubTab('cekRumah')" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-white border border-slate-200">🔍 Cek Rumah & PIN</button>
       </div>
+        <!-- PILIHAN TUJUAN BUKU PENCATATAN -->
+        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
+          <label class="block text-xs font-extrabold text-slate-700 uppercase">📂 Pilih Tujuan Sheet Pencatatan Manual:</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="tujuanBuku" value="Buku Kas" checked onchange="ubahTujuanBuku()" class="sr-only">
+              <div class="p-3 rounded-xl border-2 border-slate-200 bg-white text-center font-extrabold text-xs sm:text-sm text-slate-800">💵 Input ke Buku Kas (Tunai)</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="tujuanBuku" value="Buku Pembantu" onchange="ubahTujuanBuku()" class="sr-only">
+              <div class="p-3 rounded-xl border-2 border-slate-200 bg-white text-center font-extrabold text-xs sm:text-sm text-slate-800">⚡ Buku Pembantu & Rekap Iuran</div>
+            </label>
+          </div>
+          <p class="text-[11px] text-slate-500">*Catatan: Untuk mutasi <strong>Buku Bank</strong>, silakan gunakan menu <strong>📂 Import CSV</strong>.</p>
+        </div>
 
       <form id="formTransaksi" onsubmit="submitForm(event)" class="p-6 space-y-5">
         <div class="grid grid-cols-2 gap-3">
@@ -288,6 +303,7 @@
         </div>
 
         <button type="submit" class="w-full py-3.5 bg-blue-700 text-white font-extrabold rounded-2xl shadow-lg">💾 SIMPAN KE BUKU BANK & SINKRONKAN REKAP</button>
+        <button type="submit" id="btnSubmitManual" class="w-full py-3.5 bg-blue-700 text-white font-extrabold rounded-2xl shadow-lg">💾 SIMPAN KE BUKU KAS</button>
       </form>
 
       <div id="panelCsv" class="p-6 hidden space-y-4">
@@ -717,6 +733,31 @@
         selCOA.appendChild(opt);
       });
     }
+    function ubahTujuanBuku() {
+      const tujuan = document.querySelector('input[name="tujuanBuku"]:checked')?.value || 'Buku Kas';
+      const panelIuran = document.getElementById('panelKhususIuran');
+      const btnSubmit = document.getElementById('btnSubmitManual');
+      const selAkun = document.getElementById('akunKas');
+
+      if (tujuan === 'Buku Pembantu') {
+        if (panelIuran) panelIuran.classList.remove('hidden');
+        if (btnSubmit) btnSubmit.innerText = '💾 SIMPAN KE BUKU PEMBANTU & REKAP IURAN';
+        const selCOA = document.getElementById('selectCOA');
+        if (selCOA) {
+          for (let opt of selCOA.options) {
+            if (opt.value.startsWith('4.01|')) { opt.selected = true; break; }
+          }
+        }
+      } else {
+        if (panelIuran) panelIuran.classList.add('hidden');
+        if (btnSubmit) btnSubmit.innerText = '💾 SIMPAN KE BUKU KAS';
+        if (selAkun) {
+          for (let opt of selAkun.options) {
+            if (opt.value.startsWith('1.01|')) { opt.selected = true; break; }
+          }
+        }
+      }
+    }
 
     function togglePanelIuran() {
       filterDropdownCOA();
@@ -758,6 +799,7 @@
       const bulanDipilih = Array.from(document.querySelectorAll('input[name="chkBulan"]:checked')).map(el => el.value);
 
       const payload = {
+        tujuanBuku: document.querySelector('input[name="tujuanBuku"]:checked')?.value || 'Buku Kas',
         jenisArus: document.querySelector('input[name="jenisArus"]:checked').value,
         kodeAkunKas, namaAkunKas,
         tanggal: document.getElementById('tglTransaksi').value,
