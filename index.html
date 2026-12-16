@@ -1190,12 +1190,8 @@
         });
 
         const tbody = document.getElementById('tbodyPreviewCsv');
+        if (!tbody) return alert('Elemen tabel tbodyPreviewCsv belum ditemukan, silakan muat ulang halaman (Ctrl + Shift + R).');
         tbody.innerHTML = '';
-
-const tbody = document.getElementById('tbodyPreviewCsv');
-if (!tbody) return alert('Elemen tabel tbodyPreviewCsv belum ditemukan, silakan muat ulang halaman (Ctrl + Shift + R).');
-tbody.innerHTML = '';
-
         }
 
         const opsiCOA = (masterData.coa || []).map(c => `<option value="${c.kode}|${c.nama}">${c.kode} - ${c.nama}</option>`).join('');
