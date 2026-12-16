@@ -849,15 +849,13 @@
     function kunciSesi() { bukaModeWarga(); }
     let daftarMutasiBank = [];
 
-    function switchSubTab(tab) {
+      function switchSubTab(tab) {
       const isSatuan = tab === 'satuan';
       const isCsv = tab === 'csv';
-      const isDist = tab === 'distribusi';
       const isCek = tab === 'cekRumah';
 
       document.getElementById('formTransaksi').classList.toggle('hidden', !isSatuan);
       document.getElementById('panelCsv').classList.toggle('hidden', !isCsv);
-      document.getElementById('panelDistribusi').classList.toggle('hidden', !isDist);
       document.getElementById('panelCekRumah').classList.toggle('hidden', !isCek);
 
       const aktifCls = 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow';
@@ -865,17 +863,14 @@
 
       document.getElementById('subTabSatuan').className = isSatuan ? aktifCls : nonAktifCls;
       document.getElementById('subTabCsv').className = isCsv ? aktifCls : nonAktifCls;
-      document.getElementById('subTabDistribusi').className = isDist ? aktifCls : nonAktifCls;
       document.getElementById('subTabCekRumah').className = isCek ? aktifCls : nonAktifCls;
 
-      if (isDist) {
-        siapkanFormDistribusi();
-        muatDaftarBukuBank();
-      }
       if (isCek) {
         const selSumber = document.getElementById('selectRumah');
         const selCek = document.getElementById('selectCekRumah');
-        if (selCek.options.length <= 1) selCek.innerHTML = selSumber.innerHTML;
+        if (selCek && selSumber && selCek.options.length <= 1) {
+          selCek.innerHTML = selSumber.innerHTML;
+        }
       }
     }
 
