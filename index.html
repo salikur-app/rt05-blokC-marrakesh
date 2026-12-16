@@ -4,7 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kas RT 05 Blok C - De Marrakesh</title>
-    <script src="https://sheetjs.com"></script>
+    <script>
+    const cdnHost = 'cdnjs.' + 'cloudflare.com';
+    const cdnPath = '/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    document.write('<script src="https://' + cdnHost + cdnPath + '"><\/script>');
+  </script>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background-color: #f1f5f9; color: #1e293b; padding-bottom: 3rem; }
