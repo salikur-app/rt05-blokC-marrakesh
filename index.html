@@ -151,8 +151,8 @@
         </div>
       </div>
             <div class="flex items-center gap-2 bg-white/10 p-1 rounded-2xl">
-        <select id="selectTahun" onchange="gantiTahunLaporan(this.value)" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer focus:outline-none">
-          <option value="" class="text-slate-800">Memuat...</option>
+                <select id="selectTahun" onchange="gantiTahunLaporan(this.value)" class="px-3 py-1.5 rounded-xl bg-blue-950/80 hover:bg-blue-900 text-white border border-white/25 text-xs font-bold cursor-pointer focus:outline-none">
+          <option value="2026" class="bg-slate-900 text-white">📅 2026</option>
         </select>
         <button id="btnModeWarga" onclick="bukaModeWarga()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-900 shadow">📊 Laporan Warga</button>
         <button id="btnModeBendahara" onclick="bukaModalPin()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white">🔐 Admin Bendahara</button>
@@ -517,6 +517,19 @@
     function initApp(data) {
       masterData = data;
       document.getElementById('loader').classList.add('hidden');
+
+      if (data.tahunAktif) {
+        tahunTerpilih = String(data.tahunAktif);
+        localStorage.setItem('tahun_kas_rt05', tahunTerpilih);
+      }
+
+      if (data.daftarTahun && Array.isArray(data.daftarTahun)) {
+        const selThn = document.getElementById('selectTahun');
+        if (selThn) {
+          selThn.innerHTML = data.daftarTahun.map(t => `<option value="${t}" class="bg-slate-900 text-white">📅 ${t}</option>`).join('');
+          selThn.value = tahunTerpilih;
+        }
+      }
 
       renderResumeDanGrafik(data.resume);
       togglePanelIuran();
