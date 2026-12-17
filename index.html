@@ -852,7 +852,7 @@
         alert(res.message);
         document.getElementById('formTransaksi').reset();
         google.script.run.withSuccessHandler(initApp).getInitialData();
-      }).simpanTransaksiRT05(payload);
+      }).simpanTransaksiRT05({ ...payload, tahun: tahunTerpilih });
     }
 
     function bukaModalPin() {
@@ -944,7 +944,7 @@
           opt.text = `[No.${item.no}] ${item.tglJam} | Rp ${item.nominal.toLocaleString('id-ID')} | ${item.uraian}`;
           sel.appendChild(opt);
         });
-      }).getTransaksiMasukBukuBank();
+      }).getTransaksiMasukBukuBank(tahunTerpilih);
     }
     function pilihMutasiBank() {
       const idxStr = document.getElementById('selectTransaksiBank').value;
@@ -1013,7 +1013,7 @@
       }).withFailureHandler(err => {
         alert('Gagal mendistribusikan: ' + err.message);
         document.getElementById('loader').classList.add('hidden');
-      }).prosesDistribusiIuran(payload);
+      }).prosesDistribusiIuran({ ...payload, tahun: tahunTerpilih });
     }
 
         let rumahAktifCek = null;
