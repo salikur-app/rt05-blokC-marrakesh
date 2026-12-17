@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kas RT 05 Blok C - De Marrakesh</title>
     <script>
-    const cdnHost = 'cdnjs.' + 'cloudflare.com';
-    const cdnPath = '/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-    <script src="https://cloudflare.com" defer></script>
+    const sXlsx = document.createElement('script');
+    sXlsx.src = 'https://' + 'cdnjs.' + 'cloudflare.com' + '/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    sXlsx.defer = true;
+    document.head.appendChild(sXlsx);
   </script>
-
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background-color: #f1f5f9; color: #1e293b; padding-bottom: 3rem; }
@@ -348,7 +348,6 @@
           </div>
         </div>
       </div>
-      <script>
     
                   <!-- PANEL TAB KE-4: CEK STATUS RUMAH, TAGIHAN WA & GANTI PIN -->
       <div id="panelCekRumah" class="p-6 hidden space-y-6">
