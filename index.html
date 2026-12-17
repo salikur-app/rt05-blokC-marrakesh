@@ -1097,9 +1097,9 @@
       }).gantiPinBendahara({ pinLama, pinBaru });
     }
 
-    let dataPreviewCsv = [];
+     let dataPreviewCsv = [];
 
-     function bacaPreviewCSV() {
+    function bacaPreviewCSV() {
       const inputEl = document.getElementById('fileCsvInput');
       const file = inputEl.files ? inputEl.files.item(0) : null;
       if (!file) return;
@@ -1114,7 +1114,19 @@
           const dataUint8 = new Uint8Array(e.target.result);
           const workbook = XLSX.read(dataUint8, { type: 'array', raw: false });
           const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                  semuaBarisCols.forEach(rowCols => {
+          semuaBarisCols = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+        } else {
+          const rawText = String(e.target.result || "").replace(/\u0000/g, '');
+          const lines = rawText.split(/\r?\n/).filter(l => l.trim());
+          lines.forEach(line => {
+            const sep = line.includes(';') ? ';' : ',';
+            semuaBarisCols.push(parseBarisCSV(line, sep));
+          });
+        }
+
+        dataPreviewCsv = [];
+
+        semuaBarisCols.forEach(rowCols => {
           const cols = rowCols.map(c => String(c ?? "").trim()).filter(c => c !== "");
           if (cols.length < 3) return;
 
@@ -1123,7 +1135,6 @@
 
           const postDate = cols[idxTgl];
 
-          // Ambil semua kolom angka di sebelah kanan tanggal (biasanya Debit, Kredit, dan Saldo)
           const kolomAngka = [];
           const kolomTeks = [];
           for (let i = idxTgl + 1; i < cols.length; i++) {
@@ -1138,7 +1149,6 @@
 
           let uraian = kolomTeks.join(' ').replace(/\s+/g, ' ').trim() || "Mutasi Rekening Mandiri";
 
-          // Jika ada 3 kolom angka (Debit, Kredit, Saldo), ambil 2 pertama; jika 2 kolom angka, ambil keduanya
           let masukRT = 0, keluarRT = 0;
           if (kolomAngka.length >= 2) {
             masukRT = kolomAngka[0] || 0;
@@ -1156,40 +1166,7 @@
           }
         });
 
-        } else {
-          const rawText = String(e.target.result || "").replace(/\u0000/g, '');
-          const lines = rawText.split(/\r?\n/).filter(l => l.trim());
-          lines.forEach(line => {
-            const sep = line.includes(';') ? ';' : ',';
-            semuaBarisCols.push(parseBarisCSV(line, sep));
-          });
-        }
-
-        dataPreviewCsv = [];
-
-        semuaBarisCols.forEach(rowCols => {
-          const cols = rowCols.map(c => String(c ?? "").trim());
-          const idxTgl = cols.findIndex(c => /\d{1,2}\s+[A-Za-z]+\s+\d{4}/.test(c) || /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(c));
-          if (idxTgl === -1) return;
-
-          const postDate = cols[idxTgl];
-          const remarks = cols[idxTgl + 1] || "";
-          const addDesc = cols[idxTgl + 2] || "";
-          let uraian = (addDesc || remarks).replace(/\s+/g, ' ').trim();
-
-          const masukRT = parseAngkaMandiri(cols[idxTgl + 3]);
-          const keluarRT = parseAngkaMandiri(cols[idxTgl + 4]);
-
-          let kodeCOA = masukRT > 0 ? "4.01" : "8.02";
-          if (keluarRT === 2500 || uraian.toUpperCase().includes('ADMIN') || remarks.startsWith('99102')) kodeCOA = "7.03";
-          else if (uraian.toLowerCase().includes('paguyuban')) kodeCOA = "5.10";
-
-          if (masukRT > 0 || keluarRT > 0) {
-            dataPreviewCsv.push({ tanggal: postDate, uraian: uraian, debit: masukRT, kredit: keluarRT, kodeCOA: kodeCOA });
-          }
-        });
-
-             const tbody = document.getElementById('tbodyPreviewCsv');
+        const tbody = document.getElementById('tbodyPreviewCsv');
         if (!tbody) return alert('Elemen tabel tbodyPreviewCsv belum ditemukan, silakan muat ulang halaman (Ctrl + Shift + R).');
         tbody.innerHTML = '';
 
@@ -1222,8 +1199,8 @@
       } else {
         reader.readAsText(file);
       }
-  }
-    
+    }
+
     function toggleSemuaCsv(status) {
       document.querySelectorAll('.chk-baris-csv').forEach(cb => cb.checked = status);
     }
@@ -1286,7 +1263,8 @@
       }
       return Math.round(Number(clean)) || 0;
     }
-        function toggleMata(inputId, btnEl) {
+
+    function toggleMata(inputId, btnEl) {
       const inp = document.getElementById(inputId);
       if (!inp) return;
       if (inp.type === 'password') {
