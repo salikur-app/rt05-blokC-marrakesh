@@ -739,7 +739,7 @@
       }).withFailureHandler(err => {
         document.getElementById('loader').classList.add('hidden');
         alert(err.message);
-      }).simpanLinksRekKoran(mapLinks);
+      }).simpanLinksRekKoran({ links: mapLinks, tahun: tahunTerpilih })
     }
 
 
@@ -1078,7 +1078,7 @@
 
 
         document.getElementById('pesanWaTagihan').value = drafPesan;
-      }).getStatusIuranRumah(alamat);
+      }).getStatusIuranRumah({ alamat: alamat, tahun: tahunTerpilih })
     }
 
     function kirimPengingatFonnte() {
