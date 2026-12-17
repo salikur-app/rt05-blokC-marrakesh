@@ -499,22 +499,40 @@
     let masterData = {};
     const daftarBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
-    window.onload = () => {
+     window.addEventListener('DOMContentLoaded', () => {
       const now = new Date();
       now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
       document.getElementById('tglTransaksi').value = now.toISOString().slice(0, 16);
 
+      // 1. Render 12 checkbox bulan sekaligus dalam 1x proses (jauh lebih ringan)
       const gridBulan = document.getElementById('gridBulan');
-      daftarBulan.forEach(bln => {
-        gridBulan.innerHTML += `
+      if (gridBulan) {
+        gridBulan.innerHTML = daftarBulan.map(bln => `
           <label class="cursor-pointer flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-blue-100 text-xs font-semibold">
             <input type="checkbox" name="chkBulan" value="${bln}" class="rounded text-blue-600">
             <span>${bln.slice(0,3)}</span>
-          </label>`;
-      });
+          </label>
+        `).join('');
+      }
 
-      google.script.run.withSuccessHandler(initApp).getInitialData();
-    };
+      // 2. Tampilkan data terakhir dari memori browser secara instan (0 detik)
+      const cachedData = localStorage.getItem('cache_kas_rt05');
+      if (cachedData) {
+        try {
+          initApp(JSON.parse(cachedData));
+        } catch (e) {
+          localStorage.removeItem('cache_kas_rt05');
+        }
+      }
+
+      // 3. Tarik data terbaru dari Google Apps Script di latar belakang & perbarui cache
+      google.script.run.withSuccessHandler(freshData => {
+        try {
+          localStorage.setItem('cache_kas_rt05', JSON.stringify(freshData));
+        } catch (e) {}
+        initApp(freshData);
+      }).getInitialData();
+    });
 
     function initApp(data) {
       masterData = data;
