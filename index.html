@@ -1189,7 +1189,7 @@
           }
         });
 
-        const tbody = document.getElementById('tbodyPreviewCsv');
+             const tbody = document.getElementById('tbodyPreviewCsv');
         if (!tbody) return alert('Elemen tabel tbodyPreviewCsv belum ditemukan, silakan muat ulang halaman (Ctrl + Shift + R).');
         tbody.innerHTML = '';
 
@@ -1222,6 +1222,7 @@
       } else {
         reader.readAsText(file);
       }
+    }
 
     function toggleSemuaCsv(status) {
       document.querySelectorAll('.chk-baris-csv').forEach(cb => cb.checked = status);
