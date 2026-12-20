@@ -1420,10 +1420,12 @@
           } else if (kolomAngka.length === 1) {
             masukRT = kolomAngka[0] || 0;
           }
-
           let kodeCOA = masukRT > 0 ? "4.01" : "8.02";
-          if (keluarRT === 2500 || uraian.toUpperCase().includes('ADMIN')) kodeCOA = "7.03";
+          if (keluarRT === 2500 || uraian.toUpperCase().includes('ADMIN')) kodeCOA = "8.01";
           else if (uraian.toLowerCase().includes('paguyuban')) kodeCOA = "5.10";
+          else if (uraian.toLowerCase().includes('swadaya') || uraian.toLowerCase().includes('kurban') || uraian.toLowerCase().includes('17')) {
+            kodeCOA = masukRT > 0 ? "4.04" : "5.07";
+          }
 
           if (masukRT > 0 || keluarRT > 0) {
             dataPreviewCsv.push({ tanggal: postDate, uraian: uraian, debit: masukRT, kredit: keluarRT, kodeCOA: kodeCOA });
@@ -1431,7 +1433,8 @@
         });
 
         renderKartuPreviewCsv();
-      };
+
+        };
 
       if (isExcel) {
         reader.readAsArrayBuffer(file);
@@ -1445,12 +1448,17 @@
       if (!container) return;
 
       const opsiCOA = (masterData.coa || []).map(c => `<option value="${c.kode}|${c.nama}">${c.kode} - ${c.nama}</option>`).join('');
+      const listPrg = masterData.programs || [];
+      const opsiProgram = `<option value="">-- Pilih Program Kegiatan --</option>` + listPrg.map(p => `<option value="${p.id}">${p.nama}</option>`).join('');
+      const listRumah = masterData.rumah || [];
+      const opsiRumah = `<option value="-">-- Pilih Rumah Warga (Opsional) --</option>` + listRumah.map(r => `<option value="${r.alamat}">${r.alamat} - ${r.penghuni || r.pemilik}</option>`).join('');
 
       container.innerHTML = dataPreviewCsv.map((item, idx) => {
         const isMasuk = item.debit > 0;
         const nominal = isMasuk ? item.debit : item.kredit;
         const warnaNominal = isMasuk ? 'text-emerald-600' : 'text-rose-600';
         const tandaNominal = isMasuk ? '+' : '-';
+        const isPrgDefault = (item.kodeCOA === '4.04' || item.kodeCOA === '5.07');
 
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-sm">
@@ -1466,9 +1474,17 @@
 
             <input type="text" id="uraianCsv_${idx}" value="${item.uraian.replace(/"/g, '&quot;')}" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-medium">
 
-            <select id="coaCsv_${idx}" class="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl text-slate-700 font-medium">
+            <select id="coaCsv_${idx}" onchange="toggleProgramRowCsv(${idx})" class="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl text-slate-700 font-medium">
               ${opsiCOA}
             </select>
+
+            <div id="boxPrgCsv_${idx}" class="${isPrgDefault ? '' : 'hidden'} p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-2">
+              <p class="text-[11px] font-extrabold text-slate-800">🎯 Sinkronkan Otomatis ke Program Khusus:</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="prgCsv_${idx}" class="w-full text-xs p-2 bg-white border border-amber-300 rounded-lg font-bold text-slate-800">${opsiProgram}</select>
+                <select id="rumahCsv_${idx}" class="w-full text-xs p-2 bg-white border border-amber-300 rounded-lg font-semibold text-slate-700">${opsiRumah}</select>
+              </div>
+            </div>
           </div>
         `;
       }).join('');
@@ -1481,8 +1497,16 @@
         }
       });
 
-      document.getElementById('infoJumlahPreview').innerText = `${dataPreviewCsv.length} transaksi terbaca (klik nominal jika ingin tukar +/-):`;
+      document.getElementById('infoJumlahPreview').innerText = `${dataPreviewCsv.length} transaksi terbaca (COA 4.04 / 5.07 otomatis masuk ke Program Khusus):`;
       document.getElementById('areaPreviewCsv').classList.remove('hidden');
+    }
+
+    function toggleProgramRowCsv(idx) {
+      const val = document.getElementById(`coaCsv_${idx}`).value || '';
+      const box = document.getElementById(`boxPrgCsv_${idx}`);
+      if (!box) return;
+      const isPrg = val.startsWith('4.04|') || val.startsWith('5.07|');
+      box.classList.toggle('hidden', !isPrg);
     }
 
     function tukarArahNominalCsv(idx) {
@@ -1499,13 +1523,22 @@
       document.querySelectorAll('.chk-baris-csv').forEach(cb => cb.checked = status);
     }
 
-    function kirimTerpilihCSV() {
+       function kirimTerpilihCSV() {
       const terpilih = [];
+      let adaPrgKosong = false;
+
       document.querySelectorAll('.chk-baris-csv:checked').forEach(cb => {
         const idx = Number(cb.getAttribute('data-idx'));
         const itemAsli = dataPreviewCsv[idx];
         const [kodeCOA, namaCOA] = document.getElementById(`coaCsv_${idx}`).value.split('|');
         const uraianEdit = document.getElementById(`uraianCsv_${idx}`).value.trim();
+
+        let idProgram = '', alamatRumah = '-';
+        if (kodeCOA === '4.04' || kodeCOA === '5.07') {
+          idProgram = document.getElementById(`prgCsv_${idx}`)?.value || '';
+          alamatRumah = document.getElementById(`rumahCsv_${idx}`)?.value || '-';
+          if (!idProgram) adaPrgKosong = true;
+        }
 
         terpilih.push({
           tanggal: itemAsli.tanggal,
@@ -1513,11 +1546,14 @@
           debit: itemAsli.debit,
           kredit: itemAsli.kredit,
           kodeCOA: kodeCOA,
-          namaCOA: namaCOA
+          namaCOA: namaCOA,
+          idProgram: idProgram,
+          alamatRumah: alamatRumah
         });
       });
 
       if (terpilih.length === 0) return alert('Centang minimal 1 transaksi untuk disimpan!');
+      if (adaPrgKosong) return alert('Untuk transaksi ber-COA 4.04 atau 5.07, silakan pilih Program Kegiatan pada kotak kuning terlebih dahulu!');
 
       document.getElementById('loader').classList.remove('hidden');
       google.script.run.withSuccessHandler(res => {
