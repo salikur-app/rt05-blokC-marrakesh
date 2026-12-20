@@ -688,8 +688,10 @@
         }
       }
 
-      renderResumeDanGrafik(data.resume);
-      togglePanelIuran();
+       renderResumeDanGrafik(data.resume);
+    togglePanelIuran();
+    ubahTujuanBuku();
+    initProgramUI(data);
 
       const selRumah = document.getElementById('selectRumah');
       selRumah.innerHTML = '<option value="">-- Pilih Rumah (Opsional) --</option>';
@@ -1090,14 +1092,16 @@
     function kunciSesi() { bukaModeWarga(); }
     let daftarMutasiBank = [];
 
-      function switchSubTab(tab) {
+         function switchSubTab(tab) {
       const isSatuan = tab === 'satuan';
       const isCsv = tab === 'csv';
       const isCek = tab === 'cekRumah';
+      const isProg = tab === 'program';
 
       document.getElementById('formTransaksi').classList.toggle('hidden', !isSatuan);
       document.getElementById('panelCsv').classList.toggle('hidden', !isCsv);
       document.getElementById('panelCekRumah').classList.toggle('hidden', !isCek);
+      document.getElementById('panelProgram').classList.toggle('hidden', !isProg);
 
       const aktifCls = 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow';
       const nonAktifCls = 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-white border border-slate-200';
@@ -1105,6 +1109,7 @@
       document.getElementById('subTabSatuan').className = isSatuan ? aktifCls : nonAktifCls;
       document.getElementById('subTabCsv').className = isCsv ? aktifCls : nonAktifCls;
       document.getElementById('subTabCekRumah').className = isCek ? aktifCls : nonAktifCls;
+      document.getElementById('subTabProgram').className = isProg ? aktifCls : nonAktifCls;
 
       if (isCek) {
         const selSumber = document.getElementById('selectRumah');
@@ -1682,37 +1687,140 @@
         initApp(freshData);
       }).getInitialData(tahunTerpilih);
     });
+    function initProgramUI(data) {
+      const listPrg = data.programs || [];
+      const selWarga = document.getElementById('selectProgramWarga');
+      const selAdmin = document.getElementById('selectProgramAdmin');
+      const selRumahPrg = document.getElementById('selectRumahProgram');
+      const selRumahUtama = document.getElementById('selectRumah');
 
-    function initApp(data) {
-      masterData = data;
-      document.getElementById('loader').classList.add('hidden');
-
-      if (data.tahunAktif) {
-        tahunTerpilih = String(data.tahunAktif);
-        localStorage.setItem('tahun_kas_rt05', tahunTerpilih);
+      if (selRumahPrg && selRumahUtama) {
+        selRumahPrg.innerHTML = selRumahUtama.innerHTML;
       }
 
-      if (data.daftarTahun && Array.isArray(data.daftarTahun)) {
-        const selThn = document.getElementById('selectTahun');
-        if (selThn) {
-          selThn.innerHTML = data.daftarTahun.map(t => `<option value="${t}" class="text-slate-800">Tahun ${t}</option>`).join('');
-          selThn.value = tahunTerpilih;
-        }
+      const tglInp = document.getElementById('tglMutasiProgram');
+      if (tglInp && !tglInp.value) tglInp.value = new Date().toISOString().slice(0, 10);
+
+      if (listPrg.length === 0) {
+        if (selWarga) selWarga.innerHTML = '<option value="">-- Belum Ada Program Khusus --</option>';
+        if (selAdmin) selAdmin.innerHTML = '<option value="">-- Buat Program Baru di Atas --</option>';
+        document.getElementById('kontenProgramWarga').classList.add('hidden');
+        return;
       }
 
-      renderResumeDanGrafik(data.resume);
-      togglePanelIuran();
+      const optsHtml = listPrg.map((p, i) => `<option value="${i}">${p.nama} (${p.status})</option>`).join('');
+      if (selWarga) selWarga.innerHTML = optsHtml;
+      if (selAdmin) selAdmin.innerHTML = listPrg.map(p => `<option value="${p.id}">${p.nama}</option>`).join('');
 
-      const selRumah = document.getElementById('selectRumah');
-      selRumah.innerHTML = '<option value="">-- Pilih Rumah (Opsional) --</option>';
-      data.rumah.forEach(r => {
-        const opt = document.createElement('option');
-        opt.value = `${r.alamat}|${r.penghuni || r.pemilik}`;
-        opt.text = `${r.alamat} - ${r.penghuni || r.pemilik} (${r.status})`;
-        selRumah.appendChild(opt);
-      });
+      renderDetailProgramWarga();
     }
 
+    function renderDetailProgramWarga() {
+      const listPrg = (masterData && masterData.programs) ? masterData.programs : [];
+      const idx = Number(document.getElementById('selectProgramWarga').value);
+      const prg = listPrg[idx];
+      const box = document.getElementById('kontenProgramWarga');
+      const btnLamp = document.getElementById('btnLampiranProgram');
+
+      if (!prg) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+
+      const fmt = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+      document.getElementById('deskProgramWarga').innerText = prg.deskripsi || `Laporan transparansi penerimaan dan penggunaan dana kegiatan ${prg.nama}.`;
+      document.getElementById('prgRab').innerText = fmt(prg.rab);
+      document.getElementById('prgMasuk').innerText = fmt(prg.totalMasuk);
+      document.getElementById('prgKeluar').innerText = fmt(prg.totalKeluar);
+      document.getElementById('prgSisa').innerText = fmt(prg.sisaDana);
+
+      const persen = prg.rab > 0 ? Math.min(100, Math.round((prg.totalMasuk / prg.rab) * 100)) : 100;
+      document.getElementById('prgPersen').innerText = prg.rab > 0 ? `${persen}% dari RAB` : 'Swadaya Terbuka';
+      document.getElementById('prgBarProgress').style.width = persen + '%';
+
+      if (prg.linkLampiran) {
+        btnLamp.href = prg.linkLampiran;
+        btnLamp.classList.remove('hidden');
+      } else {
+        btnLamp.classList.add('hidden');
+      }
+
+      const tbMasuk = document.getElementById('tbodyMasukProgram');
+      const tbKeluar = document.getElementById('tbodyKeluarProgram');
+      const listMasuk = prg.transaksi.filter(t => t.jenis === 'Masuk');
+      const listKeluar = prg.transaksi.filter(t => t.jenis === 'Keluar');
+
+      tbMasuk.innerHTML = listMasuk.length ? listMasuk.map(t => `
+        <tr>
+          <td class="p-2 whitespace-nowrap text-slate-500">${t.tanggal}</td>
+          <td class="p-2 font-semibold">${t.alamat !== '-' ? `<strong>${t.alamat}</strong> — ` : ''}${t.nama}</td>
+          <td class="p-2 text-right font-bold text-emerald-600 whitespace-nowrap">${fmt(t.nominal)}</td>
+        </tr>`).join('') : '<tr><td colspan="3" class="p-3 text-center text-slate-400">Belum ada kontribusi tercatat</td></tr>';
+
+      tbKeluar.innerHTML = listKeluar.length ? listKeluar.map(t => `
+        <tr>
+          <td class="p-2 whitespace-nowrap text-slate-500">${t.tanggal}</td>
+          <td class="p-2 font-semibold">${t.uraian}</td>
+          <td class="p-2 text-right font-bold text-rose-600 whitespace-nowrap">${fmt(t.nominal)}</td>
+        </tr>`).join('') : '<tr><td colspan="3" class="p-3 text-center text-slate-400">Belum ada pengeluaran kegiatan</td></tr>';
+    }
+
+    function toggleFormMutasiProgram() {
+      const jenis = document.getElementById('jenisMutasiProgram').value;
+      document.getElementById('boxRumahProgram').classList.toggle('hidden', jenis === 'Keluar');
+    }
+
+    function isiNamaRumahProgram() {
+      const val = document.getElementById('selectRumahProgram').value;
+      if (val) {
+        const [, nama] = val.split('|');
+        document.getElementById('namaWargaProgram').value = nama;
+      }
+    }
+
+    function buatProgramRT05() {
+      const nama = document.getElementById('namaProgramBaru').value.trim();
+      const rab = document.getElementById('rabProgramBaru').value;
+      const linkLampiran = document.getElementById('linkProgramBaru').value.trim();
+      const deskripsi = document.getElementById('deskProgramBaru').value.trim();
+      if (!nama) return alert('Isi nama program kegiatan terlebih dahulu!');
+
+      document.getElementById('loader').classList.remove('hidden');
+      google.script.run.withSuccessHandler(res => {
+        alert(res.message);
+        document.getElementById('namaProgramBaru').value = '';
+        document.getElementById('rabProgramBaru').value = '';
+        document.getElementById('linkProgramBaru').value = '';
+        document.getElementById('deskProgramBaru').value = '';
+        google.script.run.withSuccessHandler(initApp).getInitialData();
+      }).simpanProgramBaru({ nama, rab, linkLampiran, deskripsi });
+    }
+
+    function kirimMutasiProgram() {
+      const idProgram = document.getElementById('selectProgramAdmin').value;
+      const jenis = document.getElementById('jenisMutasiProgram').value;
+      const nominal = document.getElementById('nominalMutasiProgram').value;
+      const uraian = document.getElementById('uraianMutasiProgram').value.trim();
+      const rawTgl = document.getElementById('tglMutasiProgram').value;
+
+      if (!idProgram) return alert('Buat atau pilih program terlebih dahulu!');
+      if (!nominal || Number(nominal) <= 0) return alert('Isi nominal transaksi!');
+
+      let alamat = '-', nama = 'Panitia RT 05';
+      if (jenis === 'Masuk') {
+        const valRumah = document.getElementById('selectRumahProgram').value;
+        alamat = valRumah ? valRumah.split('|')[0] : '-';
+        nama = document.getElementById('namaWargaProgram').value.trim() || 'Warga RT 05';
+      }
+
+      const tglFmt = rawTgl ? rawTgl.split('-').reverse().join('/') : '';
+
+      document.getElementById('loader').classList.remove('hidden');
+      google.script.run.withSuccessHandler(res => {
+        alert(res.message);
+        document.getElementById('nominalMutasiProgram').value = '';
+        document.getElementById('uraianMutasiProgram').value = '';
+        google.script.run.withSuccessHandler(initApp).getInitialData();
+      }).simpanMutasiProgram({ idProgram, jenis, alamat, nama, tanggal: tglFmt, nominal, uraian });
+    }
   </script>
 </body>
 </html>
