@@ -215,6 +215,78 @@
         <table class="w-full text-xs text-left border-collapse" id="tabelResume"><tbody class="divide-y divide-slate-100"></tbody></table>
       </div>
     </div>
+     <!-- LAPORAN KEGIATAN & PROGRAM KHUSUS RT 05 (TERPISAH DARI KAS IPL) -->
+    <section id="secProgramWarga" class="bg-white rounded-3xl p-5 sm:p-6 shadow border border-slate-200 space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 bg-amber-400 text-slate-900 text-[10px] font-extrabold rounded-full uppercase">Dana Kegiatan Terpisah</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">🎯 Laporan Program Khusus & Swadaya Warga</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="selectProgramWarga" onchange="renderDetailProgramWarga()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-800">
+            <option value="">-- Belum Ada Program --</option>
+          </select>
+          <a id="btnLampiranProgram" href="#" target="_blank" class="hidden px-3.5 py-2 bg-blue-600 text-white text-xs font-extrabold rounded-xl shadow">📄 Bukti / Rekening Program ↗</a>
+        </div>
+      </div>
+
+      <div id="kontenProgramWarga" class="hidden space-y-4">
+        <p id="deskProgramWarga" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200"></p>
+
+        <!-- 4 Kartu Ringkasan RAB & Realisasi Program -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Target Anggaran (RAB)</p>
+            <p id="prgRab" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">Rp 0</p>
+          </div>
+          <div class="p-3.5 bg-blue-50 rounded-2xl border border-blue-200">
+            <p class="text-[11px] font-bold text-blue-700 uppercase">Terkumpul (Warga)</p>
+            <p id="prgMasuk" class="text-base sm:text-lg font-extrabold text-emerald-600 mt-1">Rp 0</p>
+          </div>
+          <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Realisasi Pengeluaran</p>
+            <p id="prgKeluar" class="text-base sm:text-lg font-extrabold text-rose-600 mt-1">Rp 0</p>
+          </div>
+          <div class="p-3.5 bg-gradient-to-br rounded-2xl shadow">
+            <p class="text-[11px] font-bold text-blue-200 uppercase">Sisa Saldo Program</p>
+            <p id="prgSisa" class="text-base sm:text-lg font-extrabold text-white mt-1">Rp 0</p>
+          </div>
+        </div>
+
+        <!-- Bar Progress Target RAB -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-slate-600">Capaian Dana Terkumpul vs Target RAB</span>
+            <span id="prgPersen" class="text-blue-700">0%</span>
+          </div>
+          <div style="width:100%; height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+            <div id="prgBarProgress" style="width:0%; height:100%; background:#059669; transition:width 0.4s;"></div>
+          </div>
+        </div>
+
+        <!-- Rincian Kontribusi Per Rumah & Pengeluaran Program -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+          <div class="border border-slate-200 rounded-2xl overflow-hidden">
+            <div class="bg-slate-900 text-white px-3.5 py-2 text-xs font-extrabold">🏠 Rincian Kontribusi Warga (Per Rumah)</div>
+            <div class="overflow-x-auto" style="max-height:280px;">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100"><tr><th class="p-2">Tgl</th><th class="p-2">Rumah & Nama</th><th class="p-2 text-right">Nominal</th></tr></thead>
+                <tbody id="tbodyMasukProgram"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="border border-slate-200 rounded-2xl overflow-hidden">
+            <div class="bg-slate-900 text-white px-3.5 py-2 text-xs font-extrabold">🧾 Rincian Pengeluaran Kegiatan</div>
+            <div class="overflow-x-auto" style="max-height:280px;">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100"><tr><th class="p-2">Tgl</th><th class="p-2">Keterangan Belanja</th><th class="p-2 text-right">Nominal</th></tr></thead>
+                <tbody id="tbodyKeluarProgram"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
   <main id="viewBendahara" class="max-w-4xl mx-auto px-4 mt-6 hidden space-y-6">
     <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
@@ -493,79 +565,7 @@
         </div>
       </div>
   </div>
-        <!-- LAPORAN KEGIATAN & PROGRAM KHUSUS RT 05 (TERPISAH DARI KAS IPL) -->
-    <section id="secProgramWarga" class="bg-white rounded-3xl p-5 sm:p-6 shadow border border-slate-200 space-y-4">
-      <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-200 pb-3">
-        <div>
-          <span class="px-2.5 py-0.5 bg-amber-400 text-slate-900 text-[10px] font-extrabold rounded-full uppercase">Dana Kegiatan Terpisah</span>
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">🎯 Laporan Program Khusus & Swadaya Warga</h2>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="selectProgramWarga" onchange="renderDetailProgramWarga()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-800">
-            <option value="">-- Belum Ada Program --</option>
-          </select>
-          <a id="btnLampiranProgram" href="#" target="_blank" class="hidden px-3.5 py-2 bg-blue-600 text-white text-xs font-extrabold rounded-xl shadow">📄 Bukti / Rekening Program ↗</a>
-        </div>
-      </div>
-
-      <div id="kontenProgramWarga" class="hidden space-y-4">
-        <p id="deskProgramWarga" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200"></p>
-
-        <!-- 4 Kartu Ringkasan RAB & Realisasi Program -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
-            <p class="text-[11px] font-bold text-slate-500 uppercase">Target Anggaran (RAB)</p>
-            <p id="prgRab" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">Rp 0</p>
-          </div>
-          <div class="p-3.5 bg-blue-50 rounded-2xl border border-blue-200">
-            <p class="text-[11px] font-bold text-blue-700 uppercase">Terkumpul (Warga)</p>
-            <p id="prgMasuk" class="text-base sm:text-lg font-extrabold text-emerald-600 mt-1">Rp 0</p>
-          </div>
-          <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
-            <p class="text-[11px] font-bold text-slate-500 uppercase">Realisasi Pengeluaran</p>
-            <p id="prgKeluar" class="text-base sm:text-lg font-extrabold text-rose-600 mt-1">Rp 0</p>
-          </div>
-          <div class="p-3.5 bg-gradient-to-br rounded-2xl shadow">
-            <p class="text-[11px] font-bold text-blue-200 uppercase">Sisa Saldo Program</p>
-            <p id="prgSisa" class="text-base sm:text-lg font-extrabold text-white mt-1">Rp 0</p>
-          </div>
-        </div>
-
-        <!-- Bar Progress Target RAB -->
-        <div class="space-y-1">
-          <div class="flex justify-between text-xs font-bold">
-            <span class="text-slate-600">Capaian Dana Terkumpul vs Target RAB</span>
-            <span id="prgPersen" class="text-blue-700">0%</span>
-          </div>
-          <div style="width:100%; height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
-            <div id="prgBarProgress" style="width:0%; height:100%; background:#059669; transition:width 0.4s;"></div>
-          </div>
-        </div>
-
-        <!-- Rincian Kontribusi Per Rumah & Pengeluaran Program -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
-          <div class="border border-slate-200 rounded-2xl overflow-hidden">
-            <div class="bg-slate-900 text-white px-3.5 py-2 text-xs font-extrabold">🏠 Rincian Kontribusi Warga (Per Rumah)</div>
-            <div class="overflow-x-auto" style="max-height:280px;">
-              <table class="w-full text-xs text-left">
-                <thead class="bg-slate-100"><tr><th class="p-2">Tgl</th><th class="p-2">Rumah & Nama</th><th class="p-2 text-right">Nominal</th></tr></thead>
-                <tbody id="tbodyMasukProgram"></tbody>
-              </table>
-            </div>
-          </div>
-          <div class="border border-slate-200 rounded-2xl overflow-hidden">
-            <div class="bg-slate-900 text-white px-3.5 py-2 text-xs font-extrabold">🧾 Rincian Pengeluaran Kegiatan</div>
-            <div class="overflow-x-auto" style="max-height:280px;">
-              <table class="w-full text-xs text-left">
-                <thead class="bg-slate-100"><tr><th class="p-2">Tgl</th><th class="p-2">Keterangan Belanja</th><th class="p-2 text-right">Nominal</th></tr></thead>
-                <tbody id="tbodyKeluarProgram"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
+       
 </main>
 
   <div id="modalPin" class="fixed hidden items-center justify-center p-4">
