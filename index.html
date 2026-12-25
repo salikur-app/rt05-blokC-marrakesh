@@ -1307,12 +1307,13 @@
       });
     }
 
-        function bukaWaManual() {
+    function bukaWaManual() {
       let noWa = document.getElementById('inputWaWarga').value.replace(/[^0-9]/g, '');
       if (!noWa) return alert('Masukkan nomor WhatsApp warga terlebih dahulu!');
       if (noWa.startsWith('0')) noWa = '62' + noWa.slice(1);
       const pesan = encodeURIComponent(document.getElementById('pesanWaTagihan').value.trim());
-      window.open('https://wa.me' + noWa + '?text=' + pesan, '_blank');
+      window.open('https://' + 'wa.me' + '/' + noWa + '?text=' + pesan, '_blank');
+
     }
 
 
