@@ -1307,15 +1307,20 @@
       });
     }
 
-    function bukaWaManual() {
-      let noWa = document.getElementById('inputWaWarga').value.replace(/[^0-9]/g, '');
+       function bukaWaManual() {
+      let rawNo = document.getElementById('inputWaWarga').value.trim();
+      let noWa = rawNo.replace(/[^0-9]/g, '');
       if (!noWa) return alert('Masukkan nomor WhatsApp warga terlebih dahulu!');
       if (noWa.startsWith('0')) noWa = '62' + noWa.slice(1);
       const pesan = encodeURIComponent(document.getElementById('pesanWaTagihan').value.trim());
+
+      // Simpan nomor WA secara otomatis di balik layar agar bulan depan langsung muncul
+      if (rumahAktifCek && rumahAktifCek.alamat) {
+        google.script.run.simpanNomorWaWarga({ alamat: rumahAktifCek.alamat, noWa: rawNo });
+      }
+
       window.open('https://' + 'wa.me' + '/' + noWa + '?text=' + pesan, '_blank');
-
     }
-
 
     function simpanTokenApi() {
       const token = document.getElementById('tokenFonnteInput').value.trim();
