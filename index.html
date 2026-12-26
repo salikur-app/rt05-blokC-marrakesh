@@ -677,7 +677,7 @@
           localStorage.setItem('cache_kas_rt05', JSON.stringify(freshData));
         } catch (e) {}
         initApp(freshData);
-      }).getInitialData();
+      }).getInitialData(tahunTerpilih);
     });
 
     function initApp(data) {
@@ -1019,7 +1019,7 @@
       google.script.run.withSuccessHandler(res => {
         alert(res.message);
         document.getElementById('formTransaksi').reset();
-        google.script.run.withSuccessHandler(initApp).getInitialData();
+        google.script.run.withSuccessHandler(initApp).getInitialData(tahunTerpilih);
       }).simpanTransaksiRT05({ ...payload, tahun: tahunTerpilih });
     }
 
@@ -1576,7 +1576,7 @@
         document.getElementById('fileCsvInput').value = '';
         document.getElementById('areaPreviewCsv').classList.add('hidden');
         document.getElementById('loader').classList.add('hidden');
-        google.script.run.withSuccessHandler(initApp).getInitialData();
+        google.script.run.withSuccessHandler(initApp).getInitialData(tahunTerpilih);
       }).withFailureHandler(err => {
         alert('Gagal menyimpan: ' + err.message);
         document.getElementById('loader').classList.add('hidden');
@@ -1644,7 +1644,7 @@
         document.getElementById('fileCsvInput').value = '';
         document.getElementById('areaPreviewCsv').classList.add('hidden');
         document.getElementById('loader').classList.add('hidden');
-        google.script.run.withSuccessHandler(initApp).getInitialData();
+        google.script.run.withSuccessHandler(initApp).getInitialData(tahunTerpilih);
       }).withFailureHandler(err => {
         alert('Gagal menyimpan: ' + err.message);
         document.getElementById('loader').classList.add('hidden');
@@ -1841,7 +1841,7 @@
         document.getElementById('rabProgramBaru').value = '';
         document.getElementById('linkProgramBaru').value = '';
         document.getElementById('deskProgramBaru').value = '';
-        google.script.run.withSuccessHandler(initApp).getInitialData();
+        google.script.run.withSuccessHandler(initApp).getInitialData(tahunTerpilih);
       }).simpanProgramBaru({ nama, rab, linkLampiran, deskripsi });
     }
 
@@ -1869,7 +1869,7 @@
         alert(res.message);
         document.getElementById('nominalMutasiProgram').value = '';
         document.getElementById('uraianMutasiProgram').value = '';
-        google.script.run.withSuccessHandler(initApp).getInitialData();
+        google.script.run.withSuccessHandler(initApp).getInitialData(tahunTerpilih);
       }).simpanMutasiProgram({ idProgram, jenis, alamat, nama, tanggal: tglFmt, nominal, uraian });
     }
      function sinkronTaliAsihOtomatis() {
@@ -1877,7 +1877,7 @@
       document.getElementById('loader').classList.remove('hidden');
       google.script.run.withSuccessHandler(res => {
         alert(res.message);
-        google.script.run.withSuccessHandler(initApp).getInitialData();
+        google.script.run.withSuccessHandler(initApp).getInitialData(tahunTerpilih);
       }).withFailureHandler(err => {
         alert('Gagal sinkron: ' + err.message);
         document.getElementById('loader').classList.add('hidden');
