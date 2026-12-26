@@ -1872,8 +1872,7 @@
         google.script.run.withSuccessHandler(initApp).getInitialData();
       }).simpanMutasiProgram({ idProgram, jenis, alamat, nama, tanggal: tglFmt, nominal, uraian });
     }
-  </script>
-      function sinkronTaliAsihOtomatis() {
+     function sinkronTaliAsihOtomatis() {
       if (!confirm('Tarik semua transaksi ber-uraian "Tali Asih" / COA 4.03 & 5.06 dari sheet Buku Bank ke Program Khusus?')) return;
       document.getElementById('loader').classList.remove('hidden');
       google.script.run.withSuccessHandler(res => {
@@ -1884,6 +1883,6 @@
         document.getElementById('loader').classList.add('hidden');
       }).tarikTaliAsihDariBukuBank({});
     }
-
+  </script>
 </body>
 </html>
