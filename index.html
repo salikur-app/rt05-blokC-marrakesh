@@ -250,6 +250,7 @@
           <div class="p-3.5 bg-gradient-to-br rounded-2xl shadow">
             <p class="text-[11px] font-bold text-blue-200 uppercase">Sisa Saldo Program</p>
             <p id="prgSisa" class="text-base sm:text-lg font-extrabold text-white mt-1">Rp 0</p>
+            <p id="prgInfoSubsidi" class="hidden text-[10px] font-bold text-amber-300 mt-0.5"></p>
           </div>
         </div>
 
@@ -1766,7 +1767,7 @@
       renderDetailProgramWarga();
     }
 
-    function renderDetailProgramWarga() {
+       function renderDetailProgramWarga() {
       const listPrg = (masterData && masterData.programs) ? masterData.programs : [];
       const idx = Number(document.getElementById('selectProgramWarga').value);
       const prg = listPrg[idx];
@@ -1781,7 +1782,20 @@
       document.getElementById('prgRab').innerText = fmt(prg.rab);
       document.getElementById('prgMasuk').innerText = fmt(prg.totalMasuk);
       document.getElementById('prgKeluar').innerText = fmt(prg.totalKeluar);
-      document.getElementById('prgSisa').innerText = fmt(prg.sisaDana);
+
+      const selisihDana = (prg.totalMasuk || 0) - (prg.totalKeluar || 0);
+      const sisaTampil = selisihDana < 0 ? 0 : selisihDana;
+      document.getElementById('prgSisa').innerText = fmt(sisaTampil);
+
+      const elSubsidi = document.getElementById('prgInfoSubsidi');
+      if (elSubsidi) {
+        if (selisihDana < 0) {
+          elSubsidi.innerText = `*Kekurangan ${fmt(Math.abs(selisihDana))} ditutup dari Kas RT 05`;
+          elSubsidi.classList.remove('hidden');
+        } else {
+          elSubsidi.classList.add('hidden');
+        }
+      }
 
       const persen = prg.rab > 0 ? Math.min(100, Math.round((prg.totalMasuk / prg.rab) * 100)) : 100;
       document.getElementById('prgPersen').innerText = prg.rab > 0 ? `${persen}% dari RAB` : 'Swadaya Terbuka';
