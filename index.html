@@ -802,11 +802,23 @@
           break;
         }
       }
+      // Hitung Grand Total Pemasukan & Pengeluaran selama 1 tahun berjalan
+      let sumMasukTahun = 0;
+      let sumKeluarTahun = 0;
+      dataBulananGrafik.forEach(b => {
+        sumMasukTahun += Number(b.masuk) || 0;
+        sumKeluarTahun += Number(b.keluar) || 0;
+      });
+      const elJudulGrand = document.getElementById('judulGrandTotalTahun');
+      const elGrandMasuk = document.getElementById('grandTotalMasuk');
+      const elGrandKeluar = document.getElementById('grandTotalKeluar');
+      if (elJudulGrand) elJudulGrand.innerText = `📊 Grand Total Kas Tahun ${tahunTerpilih || '2026'}`;
+      if (elGrandMasuk) elGrandMasuk.innerText = 'Rp ' + sumMasukTahun.toLocaleString('id-ID');
+      if (elGrandKeluar) elGrandKeluar.innerText = 'Rp ' + sumKeluarTahun.toLocaleString('id-ID');
 
       siapkanFormLinkRekKoran();
       pilihBulanGrafik(defaultIdx);
     }
-
 
         function pilihBulanGrafik(idx) {
       if (!dataBulananGrafik || dataBulananGrafik.length === 0) return;
