@@ -1313,13 +1313,22 @@
           ? `${bulanNunggak.join(', ')} (${bulanNunggak.length} bulan)`
           : `Tidak ada tunggakan s.d. bulan ini`;
 
-                const drafPesan =
-          `Assalamu'alaikum Bapak/Ibu *${namaTampil}* (Rumah *${res.alamat}*),\n\n` +
-          `Berikut informasi status Iuran Pemeliharaan Lingkungan (IPL) RT 05 Blok C Tahun ${tahunSekarang}:\n` +
-          `▪️ *Bulan belum terbayar:* ${teksBulan}\n` +
-          `▪️ *Total tagihan s.d. bulan ini:* Rp ${totalTagihan.toLocaleString('id-ID')}\n\n` +
-          `Pembayaran dapat ditransfer ke rekening:\n*Bank Mandiri No. 13100055505541*\na/n *Rukun Tetangga 05*\n\nMohon konfirmasi apabila sudah melakukan pembayaran. Terima kasih.`;
+             const catatanLama = (res.catatan && res.catatan !== '-' && res.catatan !== '') ? res.catatan.trim() : '';
+      const isCatatanLunas = /lunas|deposit|lebih|2027|2028/i.test(catatanLama);
+      const barisCatatan = catatanLama
+        ? `▪️ *${isCatatanLunas ? 'Catatan Pembayaran' : 'Catatan / Riwayat Sebelumnya'}:* ${catatanLama}\n`
+        : '';
+      const ketTambahanNominal = (catatanLama && !isCatatanLunas)
+        ? ' *(di luar catatan riwayat sebelumnya)*'
+        : '';
 
+      const drafPesan =
+        `Assalamualaikum Bapak/Ibu *${namaTampil}* (Rumah *${res.alamat}*),\n\n` +
+        `Berikut informasi status Iuran Pemeliharaan Lingkungan (IPL) RT 05 Blok C Tahun ${tahunSekarang}:\n` +
+        `${barisCatatan}` +
+        `▪️ *Bulan belum terbayar:* ${teksBulan}\n` +
+        `▪️ *Total tagihan tahun ${tahunSekarang}:* Rp ${totalTagihan.toLocaleString('id-ID')}${ketTambahanNominal}\n\n` +
+        `Pembayaran dapat ditransfer ke rekening:\n*Bank Mandiri No. 13100055505541*\na/n *Rukun Tetangga 05*\n\nMohon konfirmasi apabila sudah melakukan pembayaran. Terima kasih.`;
 
         document.getElementById('pesanWaTagihan').value = drafPesan;
       }).getStatusIuranRumah({ alamat: alamat, tahun: tahunTerpilih })
