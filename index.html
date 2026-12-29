@@ -1313,24 +1313,80 @@
           ? `${bulanNunggak.join(', ')} (${bulanNunggak.length} bulan)`
           : `Tidak ada tunggakan s.d. bulan ini`;
 
-             const catatanLama = (res.catatan && res.catatan !== '-' && res.catatan !== '') ? res.catatan.trim() : '';
-      const isCatatanLunas = /lunas|deposit|lebih|2027|2028/i.test(catatanLama);
+            const catatanLama = (res.catatan && res.catatan !== '-' && res.catatan !== '') ? res.catatan.trim() : '';
+      const thnBerjalanNum = Number(tahunSekarang) || 2026;
+      const iuranPerBulan = 150000;
+
+      // Deteksi apakah ada nominal kekurangan spesifik (contoh: "kurang 50.000", "- 50k", "- 50rb")
+      let nominalKurangSpesifik = 0;
+      const matchKurang = catatanLama.match(/(?:kurang|-)\s*([0-9.,]+)\s*(k|rb|ribu)?/i);
+      if (matchKurang) {
+        let angkaRaw = Number(matchKurang[1].replace(/[.,]/g, '')) || 0;
+        const satuan = (matchKurang[2] || '').toLowerCase();
+        if (satuan === 'k' || satuan === 'rb' || satuan === 'ribu' || (angkaRaw > 0 && angkaRaw < 1000)) {
+          angkaRaw = angkaRaw * 1000;
+        }
+        nominalKurangSpesifik = angkaRaw;
+      }
+
+      // Deteksi nama bulan & tahun 4 digit
+      const daftarBulan = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
+      const teksLower = catatanLama.toLowerCase();
+      const idxBln = daftarBulan.findIndex(b => teksLower.includes(b));
+      const matchThn = teksLower.match(/\b(201\d|202\d)\b/);
+      const thnTercatat = matchThn ? Number(matchThn[1]) : null;
+
+      // Status Lunas: jika menyebut tahun berjalan/depan (misal "Desember 2026") TANPA ada kekurangan bayar
+      const isCatatanLunas = catatanLama !== '' && nominalKurangSpesifik === 0 && (
+        /lunas|deposit|lebih/i.test(catatanLama) ||
+        (thnTercatat !== null && thnTercatat >= thnBerjalanNum)
+      );
+
+      let bulanTunggakLama = 0;
+      let nominalTunggakLama = 0;
+      let nominalKurangTahunIni = 0;
+
+      if (catatanLama && !isCatatanLunas) {
+        if (thnTercatat !== null && thnTercatat < thnBerjalanNum && idxBln !== -1) {
+          bulanTunggakLama = ((thnBerjalanNum - 1 - thnTercatat) * 12) + (11 - idxBln);
+          nominalTunggakLama = (Math.max(0, bulanTunggakLama) * iuranPerBulan) + nominalKurangSpesifik;
+        } else if (thnTercatat === thnBerjalanNum && nominalKurangSpesifik > 0) {
+          nominalKurangTahunIni = nominalKurangSpesifik;
+        } else if (nominalKurangSpesifik > 0) {
+          nominalKurangTahunIni = nominalKurangSpesifik;
+        }
+      }
+
+      const tagihanTahunIniTotal = totalTagihan + nominalKurangTahunIni;
+      const grandTotalTagihan = tagihanTahunIniTotal + nominalTunggakLama;
+
       const barisCatatan = catatanLama
-        ? `▪️ *${isCatatanLunas ? 'Catatan Pembayaran' : 'Catatan / Riwayat Sebelumnya'}:* ${catatanLama}\n`
+        ? `▪️ *${isCatatanLunas ? 'Catatan Pembayaran' : 'Catatan / Riwayat'}:* ${catatanLama}\n`
         : '';
-      const ketTambahanNominal = (catatanLama && !isCatatanLunas)
+
+      const barisTunggakanLama = nominalTunggakLama > 0
+        ? `▪️ *Tunggakan s.d. ${thnBerjalanNum - 1}:* ${bulanTunggakLama} bln${nominalKurangSpesifik > 0 ? ` + kurang Rp ${nominalKurangSpesifik.toLocaleString('id-ID')}` : ''} (Rp ${nominalTunggakLama.toLocaleString('id-ID')})\n`
+        : '';
+
+      const ketTambahanNominal = (catatanLama && !isCatatanLunas && nominalTunggakLama === 0 && nominalKurangTahunIni === 0)
         ? ' *(di luar catatan riwayat sebelumnya)*'
         : '';
+
+      const barisGrandTotal = (nominalTunggakLama > 0)
+        ? `▪️ *TOTAL KESELURUHAN TAGIHAN:* *Rp ${grandTotalTagihan.toLocaleString('id-ID')}*\n\n`
+        : '\n';
 
       const drafPesan =
         `Assalamualaikum Bapak/Ibu *${namaTampil}* (Rumah *${res.alamat}*),\n\n` +
         `Berikut informasi status Iuran Pemeliharaan Lingkungan (IPL) RT 05 Blok C Tahun ${tahunSekarang}:\n` +
         `${barisCatatan}` +
-        `▪️ *Bulan belum terbayar:* ${teksBulan}\n` +
-        `▪️ *Total tagihan tahun ${tahunSekarang}:* Rp ${totalTagihan.toLocaleString('id-ID')}${ketTambahanNominal}\n\n` +
+        `${barisTunggakanLama}` +
+        `▪️ *Bulan belum terbayar (${tahunSekarang}):* ${teksBulan}\n` +
+        `▪️ *Tagihan tahun ${tahunSekarang}:* Rp ${tagihanTahunIniTotal.toLocaleString('id-ID')}${ketTambahanNominal}\n` +
+        `${barisGrandTotal}` +
         `Pembayaran dapat ditransfer ke rekening:\n*Bank Mandiri No. 13100055505541*\na/n *Rukun Tetangga 05*\n\nMohon konfirmasi apabila sudah melakukan pembayaran. Terima kasih.`;
 
-        document.getElementById('pesanWaTagihan').value = drafPesan;
+      document.getElementById('pesanWaTagihan').value = drafPesan;
       }).getStatusIuranRumah({ alamat: alamat, tahun: tahunTerpilih })
     }
 
