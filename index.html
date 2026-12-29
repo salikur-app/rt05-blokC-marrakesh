@@ -543,6 +543,32 @@
           </div>
           <button type="button" onclick="buatProgramRT05()" class="py-2.5 px-4 bg-slate-900 text-white text-xs font-extrabold rounded-xl shadow">💾 Simpan Program Baru</button>
         </div>
+        <!-- EDIT TARGET RAB & DETAIL PROGRAM YANG SUDAH ADA -->
+        <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900">✏️ Edit Target RAB & Detail Program yang Sudah Ada</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Program</label>
+              <select id="selectEditProgram" onchange="isiFormEditProgram()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Target Anggaran RAB (Rp)</label>
+              <input type="number" id="editRabProgram" placeholder="0" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-extrabold text-blue-700">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Status Program</label>
+              <select id="editStatusProgram" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+                <option value="Aktif">Aktif</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="url" id="editLinkProgram" placeholder="Link Google Drive Bukti / Lampiran (Opsional)" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
+            <input type="text" id="editDeskProgram" placeholder="Keterangan singkat program" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
+          </div>
+          <button type="button" onclick="simpanEditProgramRT05()" class="py-2.5 px-4 bg-blue-700 text-white text-xs font-extrabold rounded-xl shadow">💾 Simpan Perubahan RAB & Program</button>
+        </div>
 
         <!-- 2. Catat Pemasukan Warga (Per Rumah) atau Pengeluaran Program -->
         <div class="p-4 bg-blue-50/80 border border-blue-200 rounded-2xl space-y-4">
@@ -1832,10 +1858,12 @@
         initApp(freshData);
       }).getInitialData(tahunTerpilih);
     });
-    function initProgramUI(data) {
+    
+       function initProgramUI(data) {
       const listPrg = data.programs || [];
       const selWarga = document.getElementById('selectProgramWarga');
       const selAdmin = document.getElementById('selectProgramAdmin');
+      const selEdit = document.getElementById('selectEditProgram');
       const selRumahPrg = document.getElementById('selectRumahProgram');
       const selRumahUtama = document.getElementById('selectRumah');
 
@@ -1849,6 +1877,7 @@
       if (listPrg.length === 0) {
         if (selWarga) selWarga.innerHTML = '<option value="">-- Belum Ada Program Khusus --</option>';
         if (selAdmin) selAdmin.innerHTML = '<option value="">-- Buat Program Baru di Atas --</option>';
+        if (selEdit) selEdit.innerHTML = '<option value="">-- Belum Ada Program --</option>';
         document.getElementById('kontenProgramWarga').classList.add('hidden');
         return;
       }
@@ -1856,9 +1885,14 @@
       const optsHtml = listPrg.map((p, i) => `<option value="${i}">${p.nama} (${p.status})</option>`).join('');
       if (selWarga) selWarga.innerHTML = optsHtml;
       if (selAdmin) selAdmin.innerHTML = listPrg.map(p => `<option value="${p.id}">${p.nama}</option>`).join('');
+      if (selEdit) {
+        selEdit.innerHTML = listPrg.map((p, i) => `<option value="${i}">${p.nama}</option>`).join('');
+        isiFormEditProgram();
+      }
 
       renderDetailProgramWarga();
     }
+
 
        function renderDetailProgramWarga() {
       const listPrg = (masterData && masterData.programs) ? masterData.programs : [];
@@ -1990,6 +2024,45 @@
         document.getElementById('loader').classList.add('hidden');
       }).tarikTaliAsihDariBukuBank({});
     }
+     function isiFormEditProgram() {
+   const listPrg = (masterData && masterData.programs) ? masterData.programs : [];
+   const sel = document.getElementById('selectEditProgram');
+   if (!sel) return;
+   const prg = listPrg[Number(sel.value)];
+   if (!prg) return;
+   document.getElementById('editRabProgram').value = prg.rab || 0;
+   document.getElementById('editStatusProgram').value = prg.status || 'Aktif';
+   document.getElementById('editLinkProgram').value = prg.linkLampiran || '';
+   document.getElementById('editDeskProgram').value = prg.deskripsi || '';
+ }
+
+ function simpanEditProgramRT05() {
+   const listPrg = (masterData && masterData.programs) ? masterData.programs : [];
+   const sel = document.getElementById('selectEditProgram');
+   const prg = listPrg[Number(sel.value)];
+   if (!prg) return alert('Tidak ada program yang dipilih!');
+
+   const rab = document.getElementById('editRabProgram').value;
+   const status = document.getElementById('editStatusProgram').value;
+   const linkLampiran = document.getElementById('editLinkProgram').value.trim();
+   const deskripsi = document.getElementById('editDeskProgram').value.trim();
+
+   document.getElementById('loader').classList.remove('hidden');
+   google.script.run.withSuccessHandler(res => {
+     alert(res.message);
+     google.script.run.withSuccessHandler(initApp).getInitialData(tahunTerpilih);
+   }).withFailureHandler(err => {
+     alert('Gagal memperbarui: ' + err.message);
+     document.getElementById('loader').classList.add('hidden');
+   }).updateProgramRT05({
+     tahun: tahunTerpilih,
+     idProgram: prg.id,
+     rab: rab,
+     status: status,
+     linkLampiran: linkLampiran,
+     deskripsi: deskripsi
+   });
+ }
   </script>
 </body>
 </html>
