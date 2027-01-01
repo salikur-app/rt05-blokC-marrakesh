@@ -155,7 +155,9 @@
             <select id="selectTahun" onchange="gantiTahunLaporan(this.value)" style="background-color: #172554; color: #ffffff; border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer; outline: none;">
           <option value="2026" style="background-color: #0f172a; color: #ffffff;">📅 2026</option>
         </select>
-        <button id="btnModeWarga" onclick="bukaModeWarga()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-900 shadow">📊 Laporan Warga</button>
+        <button id="btnTabWarga" onclick="switchMainTab('warga')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-900 shadow">📊 Laporan Warga</button
+        <button id="btnTabIuranWarga" onclick="switchMainTab('iuranWarga')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-white/10 hover:bg-white/20">🏠 Cek Iuran Saya</button>
+        <button id="btnTabBendahara" onclick="switchMainTab('bendahara')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-white/10 hover:bg-white/20">🔐 Admin Bendahara</button>
         <button id="btnModeBendahara" onclick="bukaModalPin()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white">🔐 Admin Bendahara</button>
       </div>
     </div>
@@ -432,6 +434,15 @@
       </div>    
                   <!-- PANEL TAB KE-4: CEK STATUS RUMAH, TAGIHAN WA & GANTI PIN -->
       <div id="panelCekRumah" class="p-6 hidden space-y-6">
+              <!-- ANTREAN VERIFIKASI BUKTI TRANSFER WARGA -->
+      <div class="p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-3 mb-5">
+        <div class="flex justify-between items-center">
+          <h3 class="text-sm font-extrabold text-amber-900">📥 Antrean Bukti Transfer Warga</h3>
+          <button type="button" onclick="muatAntreanKonfirmasi()" class="px-3 py-1 bg-amber-500 text-slate-900 text-xs font-extrabold rounded-lg">🔄 Segarkan</button>
+        </div>
+        <div id="listAntreanKonfirmasi" class="space-y-2 text-xs text-slate-600">Klik Segarkan untuk memuat bukti transfer masuk...</div>
+      </div>
+
         <div class="space-y-3">
           <h3 class="text-sm font-extrabold text-slate-800">🔍 Cek Riwayat & Status Iuran per Rumah</h3>
           <select id="selectCekRumah" onchange="cariStatusRumah()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold">
@@ -619,6 +630,95 @@
   </div>
        
 </main>
+  <!-- PORTAL PRIVAT WARGA: CEK IURAN & KONFIRMASI BUKTI TRANSFER 3-IN-1 -->
+  <main id="viewIuranWarga" class="max-w-3xl mx-auto px-4 pt-6 pb-12 hidden space-y-6">
+    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow border border-slate-200 space-y-4">
+      <div class="border-b border-slate-200 pb-3">
+        <span class="px-2.5 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-extrabold rounded-full uppercase">Privasi Terjaga</span>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">🏠 Cek Status Iuran & Konfirmasi Pembayaran</h2>
+        <p class="text-xs text-slate-500">Dilindungi PIN pribadi per rumah agar riwayat pembayaran Anda tetap aman.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">1. Pilih Alamat Rumah Anda</label>
+          <select id="selectRumahLoginWarga" onchange="cekStatusPinRumahWarga()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-800">
+            <option value="">-- Pilih Rumah Anda --</option>
+          </select>
+        </div>
+
+        <div id="boxInputPinWarga" class="hidden">
+          <label id="labelPinWarga" class="block text-xs font-bold text-slate-700 mb-1">2. Masukkan PIN Pribadi Anda</label>
+          <input type="password" id="inputPinWarga" maxlength="6" inputmode="numeric" placeholder="4-6 digit angka" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold tracking-widest">
+        </div>
+      </div>
+
+      <div id="boxAktivasiPinBaru" class="hidden p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-2.5">
+        <p class="text-xs font-extrabold text-amber-900">🔐 Aktivasi Pertama Kali: Buat PIN Pribadi Rumah Anda</p>
+        <p class="text-[11px] text-amber-800">Masukkan nomor WhatsApp lengkap Anda yang terdaftar di RT 05 untuk mengunci PIN pribadi rumah ini:</p>
+        <input type="tel" id="inputHpVerifWarga" placeholder="Contoh: 081234567890" class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold">
+      </div>
+
+      <button type="button" id="btnSubmitLoginWarga" onclick="prosesLoginIuranWarga()" class="hidden w-full py-3 bg-blue-700 text-white text-xs sm:text-sm font-extrabold rounded-xl shadow">🔓 Buka Rincian Iuran Rumah Saya</button>
+    </div>
+
+    <!-- HASIL RINCIAN & FORM KONFIRMASI 3-IN-1 -->
+    <div id="hasilIuranPrivatWarga" class="hidden bg-white rounded-3xl p-5 sm:p-6 shadow border border-slate-200 space-y-5">
+      <div class="flex flex-wrap justify-between items-start gap-2 border-b border-slate-200 pb-3">
+        <div>
+          <h3 id="judulHasilWarga" class="text-base font-extrabold text-slate-900"></h3>
+          <p id="subHasilWarga" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <span id="badgeStatusHuniWarga" class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-extrabold rounded-full"></span>
+      </div>
+
+      <div id="gridBulanWargaPrivat" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+      <!-- FORM KONFIRMASI PEMBAYARAN 3-IN-1 -->
+      <div class="p-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl space-y-3">
+        <h4 class="text-xs sm:text-sm font-extrabold text-emerald-900">📤 Konfirmasi Pembayaran & Upload Bukti Transfer</h4>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Jenis Setoran Pembayaran</label>
+          <select id="jenisKonfWarga" onchange="ubahJenisKonfWarga()" class="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs font-extrabold text-slate-800">
+            <option value="IPL">1. Iuran IPL Tahun Berjalan</option>
+            <option value="TUNGGAKAN">2. Pelunasan / Cicilan Tunggakan Tahun Lalu</option>
+            <option value="PROGRAM">3. Donasi / Swadaya Program Khusus (Tali Asih, 17an, dll.)</option>
+          </select>
+        </div>
+
+        <div id="boxKonfIpl" class="space-y-1.5">
+          <p class="text-[11px] text-emerald-800 font-semibold">Centang bulan yang baru Anda bayarkan:</p>
+          <div id="ceklistBulanKonfirmasi" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div id="boxKonfTunggakan" class="hidden space-y-2">
+          <p id="infoTunggakanWargaBox" class="text-[11px] bg-amber-100 text-amber-900 p-2.5 rounded-xl font-bold"></p>
+          <input type="text" id="rincianTunggakanWarga" placeholder="Tuliskan bulan/tahun tunggakan yang dibayar (Misal: Pelunasan Jul-Des 2025)" class="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs font-semibold">
+        </div>
+
+        <div id="boxKonfProgram" class="hidden space-y-2">
+          <label class="block text-[11px] font-bold text-slate-700">Pilih Program Kegiatan RT 05</label>
+          <select id="selectProgramKonfWarga" class="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs font-bold"></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Total Nominal Transfer (Rp)</label>
+            <input type="number" id="nominalKonfWarga" placeholder="Contoh: 150000" class="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs font-extrabold text-emerald-700">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Foto / Screenshot Bukti Transfer</label>
+            <input type="file" id="fileBuktiWarga" accept="image/*" class="w-full text-xs bg-white p-1.5 border border-emerald-300 rounded-xl">
+          </div>
+        </div>
+
+        <input type="text" id="catatanKonfWarga" placeholder="Catatan tambahan (opsional, misal: Transfer a/n istri)" class="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs">
+
+        <button type="button" onclick="submitKonfirmasiTransferWarga()" style="background-color:#059669; color:#ffffff;" class="w-full py-3 text-xs sm:text-sm font-extrabold rounded-xl shadow">🚀 Kirim Bukti Transfer ke Bendahara</button>
+      </div>
+    </div>
+  </main>
 
   <div id="modalPin" class="fixed hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl">
@@ -2063,6 +2163,255 @@
      deskripsi: deskripsi
    });
  }
+        let modeAktivasiPinWarga = false;
+    let dataRumahLoginAktif = null;
+
+    function cekStatusPinRumahWarga() {
+      const val = document.getElementById('selectRumahLoginWarga').value;
+      const boxPin = document.getElementById('boxInputPinWarga');
+      const boxAkt = document.getElementById('boxAktivasiPinBaru');
+      const btnSub = document.getElementById('btnSubmitLoginWarga');
+      const hasilBox = document.getElementById('hasilIuranPrivatWarga');
+
+      hasilBox.classList.add('hidden');
+      document.getElementById('inputPinWarga').value = '';
+      document.getElementById('inputHpVerifWarga').value = '';
+
+      if (!val) {
+        boxPin.classList.add('hidden');
+        boxAkt.classList.add('hidden');
+        btnSub.classList.add('hidden');
+        return;
+      }
+
+      const alamat = val.split('|')[0];
+      document.getElementById('loader').classList.remove('hidden');
+      google.script.run.withSuccessHandler(info => {
+        document.getElementById('loader').classList.add('hidden');
+        boxPin.classList.remove('hidden');
+        btnSub.classList.remove('hidden');
+
+        if (info.adaPin) {
+          modeAktivasiPinWarga = false;
+          boxAkt.classList.add('hidden');
+          document.getElementById('labelPinWarga').innerText = '2. Masukkan PIN Pribadi Anda';
+          btnSub.innerText = '🔓 Buka Rincian Iuran Rumah Saya';
+        } else {
+          modeAktivasiPinWarga = true;
+          boxAkt.classList.remove('hidden');
+          document.getElementById('labelPinWarga').innerText = '2. Buat PIN Baru (4-6 Digit Angka)';
+          btnSub.innerText = '🔐 Simpan PIN & Buka Rincian Iuran';
+        }
+      }).withFailureHandler(err => {
+        document.getElementById('loader').classList.add('hidden');
+        alert(err.message);
+      }).cekPinWarga({ alamat: alamat, tahun: tahunTerpilih });
+    }
+
+    function prosesLoginIuranWarga() {
+      const val = document.getElementById('selectRumahLoginWarga').value;
+      if (!val) return alert('Pilih alamat rumah Anda terlebih dahulu!');
+      const alamat = val.split('|')[0];
+      const pin = document.getElementById('inputPinWarga').value.trim();
+      const noHp = document.getElementById('inputHpVerifWarga').value.trim();
+
+      if (pin.length < 4) return alert('PIN harus minimal 4 digit angka!');
+      if (modeAktivasiPinWarga && !noHp) return alert('Masukkan nomor WhatsApp lengkap Anda yang terdaftar di RT 05!');
+
+      document.getElementById('loader').classList.remove('hidden');
+      google.script.run.withSuccessHandler(res => {
+        document.getElementById('loader').classList.add('hidden');
+        if (!res) return alert('Data rumah tidak ditemukan.');
+
+        dataRumahLoginAktif = res;
+        const namaWarga = res.penghuni || res.pemilik || 'Warga';
+        document.getElementById('judulHasilWarga').innerText = `${res.alamat} — ${namaWarga}`;
+        document.getElementById('subHasilWarga').innerText = `Catatan RT: ${res.catatan || '-'}`;
+        document.getElementById('badgeStatusHuniWarga').innerText = res.status || 'HUNI';
+
+        const grid = document.getElementById('gridBulanWargaPrivat');
+        grid.innerHTML = (res.riwayat || []).map(b => `
+          <div class="p-3 rounded-xl border ${b.lunas ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'} flex justify-between items-center">
+            <div>
+              <p class="text-xs font-extrabold text-slate-800">${b.bulan}</p>
+              <p class="text-[10px] text-slate-500">Tgl: ${b.tanggal}</p>
+            </div>
+            <span class="text-xs font-extrabold ${b.lunas ? 'text-emerald-600' : 'text-rose-600'}">
+              ${b.lunas ? '✅ Rp ' + b.nominal : '❌ Belum'}
+            </span>
+          </div>
+        `).join('');
+
+        siapkanFormKonfirmasi3in1(res);
+        document.getElementById('hasilIuranPrivatWarga').classList.remove('hidden');
+      }).withFailureHandler(err => {
+        document.getElementById('loader').classList.add('hidden');
+        alert(err.message);
+      }).buatAtauLoginWarga({
+        alamat: alamat,
+        pin: pin,
+        noHp: noHp,
+        modeBuat: modeAktivasiPinWarga,
+        tahun: tahunTerpilih
+      });
+    }
+    function siapkanFormKonfirmasi3in1(res) {
+      const boxCek = document.getElementById('ceklistBulanKonfirmasi');
+      const belumLunas = (res.riwayat || []).filter(b => !b.lunas);
+      boxCek.innerHTML = belumLunas.length
+        ? belumLunas.map(b => `
+            <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border border-emerald-200 text-xs font-semibold cursor-pointer">
+              <input type="checkbox" class="chk-bln-konf" value="${b.bulan}" onchange="hitungNominalKonfWarga()">
+              <span>${b.bulan}</span>
+            </label>`).join('')
+        : '<p class="col-span-full text-xs font-bold text-emerald-700">🎉 Seluruh bulan tahun berjalan sudah lunas!</p>';
+
+      const infoTunggak = document.getElementById('infoTunggakanWargaBox');
+      infoTunggak.innerText = `Catatan riwayat sebelumnya dari RT: ${res.catatan && res.catatan !== '-' ? res.catatan : 'Tidak ada catatan tunggakan lama.'}`;
+
+      const selPrg = document.getElementById('selectProgramKonfWarga');
+      const listPrg = (masterData && masterData.programs) ? masterData.programs.filter(p => p.status === 'Aktif') : [];
+      selPrg.innerHTML = listPrg.length
+        ? listPrg.map(p => `<option value="${p.id}|${p.nama}">${p.nama}</option>`).join('')
+        : '<option value="">-- Belum Ada Program Aktif --</option>';
+
+      document.getElementById('jenisKonfWarga').value = 'IPL';
+      ubahJenisKonfWarga();
+      document.getElementById('nominalKonfWarga').value = '';
+    }
+
+    function ubahJenisKonfWarga() {
+      const jns = document.getElementById('jenisKonfWarga').value;
+      document.getElementById('boxKonfIpl').classList.toggle('hidden', jns !== 'IPL');
+      document.getElementById('boxKonfTunggakan').classList.toggle('hidden', jns !== 'TUNGGAKAN');
+      document.getElementById('boxKonfProgram').classList.toggle('hidden', jns !== 'PROGRAM');
+      document.getElementById('nominalKonfWarga').value = '';
+    }
+
+    function hitungNominalKonfWarga() {
+      const jml = document.querySelectorAll('.chk-bln-konf:checked').length;
+      document.getElementById('nominalKonfWarga').value = jml > 0 ? jml * 150000 : '';
+    }
+
+    function kompresGambarBukti(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 1000;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.75));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitKonfirmasiTransferWarga() {
+      if (!dataRumahLoginAktif) return;
+      const jenisBayar = document.getElementById('jenisKonfWarga').value;
+      const nominal = Number(document.getElementById('nominalKonfWarga').value) || 0;
+      const catatan = document.getElementById('catatanKonfWarga').value.trim();
+      const fileInp = document.getElementById('fileBuktiWarga');
+      const file = fileInp.files ? fileInp.files.item(0) : null;
+
+      let rincianTarget = '';
+      let idProgram = '';
+
+      if (jenisBayar === 'IPL') {
+        const bln = Array.from(document.querySelectorAll('.chk-bln-konf:checked')).map(c => c.value);
+        if (bln.length === 0) return alert('Centang minimal 1 bulan IPL yang dibayarkan!');
+        rincianTarget = bln.join(', ');
+      } else if (jenisBayar === 'TUNGGAKAN') {
+        rincianTarget = document.getElementById('rincianTunggakanWarga').value.trim();
+        if (!rincianTarget) return alert('Tuliskan bulan/tahun tunggakan yang dibayarkan!');
+      } else if (jenisBayar === 'PROGRAM') {
+        const valPrg = document.getElementById('selectProgramKonfWarga').value;
+        if (!valPrg) return alert('Pilih program kegiatan terlebih dahulu!');
+        const [idP, namaP] = valPrg.split('|');
+        idProgram = idP;
+        rincianTarget = namaP;
+      }
+
+      if (nominal <= 0) return alert('Isi nominal transfer dengan benar!');
+      if (!file) return alert('Silakan unggah foto/screenshot bukti transfer terlebih dahulu!');
+
+      document.getElementById('loader').classList.remove('hidden');
+      kompresGambarBukti(file, base64Compressed => {
+        const namaWarga = dataRumahLoginAktif.penghuni || dataRumahLoginAktif.pemilik || 'Warga';
+        google.script.run.withSuccessHandler(res => {
+          document.getElementById('loader').classList.add('hidden');
+          alert(res.message);
+          fileInp.value = '';
+          document.getElementById('catatanKonfWarga').value = '';
+          document.getElementById('rincianTunggakanWarga').value = '';
+          prosesLoginIuranWarga();
+        }).withFailureHandler(err => {
+          document.getElementById('loader').classList.add('hidden');
+          alert('Gagal mengirim: ' + err.message);
+        }).kirimKonfirmasiWarga({
+          tahun: tahunTerpilih,
+          alamat: dataRumahLoginAktif.alamat,
+          namaWarga: namaWarga,
+          jenisBayar: jenisBayar,
+          rincianTarget: rincianTarget,
+          idProgram: idProgram,
+          nominal: nominal,
+          catatan: catatan,
+          fileBase64: base64Compressed,
+          fileName: file.name,
+          mimeType: 'image/jpeg'
+        });
+      });
+    }
+    function muatAntreanKonfirmasi() {
+      const box = document.getElementById('listAntreanKonfirmasi');
+      if (!box) return;
+      box.innerHTML = 'Memuat antrean bukti transfer...';
+      google.script.run.withSuccessHandler(list => {
+        const pending = (list || []).filter(item => item.status === 'Menunggu');
+        if (pending.length === 0) {
+          box.innerHTML = '<p class="text-xs text-slate-500 italic">Tidak ada bukti transfer warga yang menunggu verifikasi.</p>';
+          return;
+        }
+        box.innerHTML = pending.map(k => `
+          <div class="p-3 bg-white border border-amber-300 rounded-xl flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <span class="px-2 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-extrabold rounded uppercase">${k.jenisBayar}</span>
+              <p class="font-extrabold text-slate-900 mt-1">${k.alamat} — ${k.nama} <span class="text-emerald-600">(Rp ${k.nominal.toLocaleString('id-ID')})</span></p>
+              <p class="text-[11px] text-slate-600">Rincian: <strong>${k.rincian}</strong> • Dikirim: ${k.tanggal}</p>
+              ${k.catatan ? `<p class="text-[11px] text-slate-500 italic">Catatan: ${k.catatan}</p>` : ''}
+              ${k.linkBukti && k.linkBukti !== '-' ? `<a href="${k.linkBukti}" target="_blank" class="inline-block mt-1 text-[11px] font-bold text-blue-600 underline">🖼️ Lihat Foto Bukti Transfer ↗</a>` : ''}
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="prosesVerifikasiKonfirmasi('${k.id}', 'Disetujui')" style="background-color:#059669; color:#ffffff;" class="px-3 py-1.5 text-xs font-extrabold rounded-lg">✅ Setujui</button>
+              <button type="button" onclick="prosesVerifikasiKonfirmasi('${k.id}', 'Ditolak')" style="background-color:#e11d48; color:#ffffff;" class="px-3 py-1.5 text-xs font-extrabold rounded-lg">❌ Tolak</button>
+            </div>
+          </div>
+        `).join('');
+      }).getDaftarKonfirmasi({ tahun: tahunTerpilih });
+    }
+
+    function prosesVerifikasiKonfirmasi(idKonf, keputusan) {
+      if (!confirm(`Yakin ingin menandai konfirmasi ini sebagai ${keputusan.toUpperCase()}?`)) return;
+      document.getElementById('loader').classList.remove('hidden');
+      google.script.run.withSuccessHandler(res => {
+        document.getElementById('loader').classList.add('hidden');
+        alert(res.message);
+        muatAntreanKonfirmasi();
+        google.script.run.withSuccessHandler(initApp).getInitialData(tahunTerpilih);
+      }).withFailureHandler(err => {
+        document.getElementById('loader').classList.add('hidden');
+        alert(err.message);
+      }).verifikasiKonfirmasiWarga({ tahun: tahunTerpilih, idKonfirmasi: idKonf, keputusan: keputusan });
+    }
+
   </script>
 </body>
 </html>
