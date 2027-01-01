@@ -844,7 +844,7 @@
     ubahTujuanBuku();
     initProgramUI(data);
 
-      const selRumah = document.getElementById('selectRumah');
+           const selRumah = document.getElementById('selectRumah');
       selRumah.innerHTML = '<option value="">-- Pilih Rumah (Opsional) --</option>';
       data.rumah.forEach(r => {
         const opt = document.createElement('option');
@@ -852,6 +852,18 @@
         opt.text = `${r.alamat} - ${r.penghuni || r.pemilik} (${r.status})`;
         selRumah.appendChild(opt);
       });
+
+      const selLoginWarga = document.getElementById('selectRumahLoginWarga');
+      if (selLoginWarga && Array.isArray(data.rumah)) {
+        selLoginWarga.innerHTML = '<option value="">-- Pilih Rumah Anda --</option>' +
+          data.rumah.map(r => `<option value="${r.alamat}|${r.penghuni || r.pemilik}">${r.alamat} - ${r.penghuni || r.pemilik} (${r.status})</option>`).join('');
+      }
+
+      const tabCekBtn = document.getElementById('subTabCekRumah');
+      if (tabCekBtn) {
+        const jmlPending = Number(data.konfirmasiPending) || 0;
+        tabCekBtn.innerText = jmlPending > 0 ? `🔍 Cek Rumah (${jmlPending})` : '🔍 Cek Rumah & PIN';
+      }
     }
 
     let dataBulananGrafik = [];
