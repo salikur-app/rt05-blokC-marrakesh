@@ -215,7 +215,7 @@
     <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-200">
       <div class="flex justify-between items-center mb-4">
         <div>
-          <h2 class="font-bold text-base sm:text-lg text-slate-800">Grafik Arus Kas RT 05 (2026)</h2>
+          <h2 id="judulGrafikTahun" class="font-bold text-base sm:text-lg text-slate-800">Grafik Arus Kas RT 05 (2027)</h2>
           <p class="text-xs text-slate-500">Perbandingan Pemasukan dan Pengeluaran Bulanan</p>
         </div>
         <span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full">Update Otomatis</span>
@@ -991,6 +991,8 @@
       if (elJudulGrand) elJudulGrand.innerText = `📊 Grand Total Kas Tahun ${tahunTerpilih || '2026'}`;
       if (elGrandMasuk) elGrandMasuk.innerText = 'Rp ' + sumMasukTahun.toLocaleString('id-ID');
       if (elGrandKeluar) elGrandKeluar.innerText = 'Rp ' + sumKeluarTahun.toLocaleString('id-ID');
+      const elJudulGrafik = document.getElementById('judulGrafikTahun');
+      if (elJudulGrafik) elJudulGrafik.innerText = `Grafik Arus Kas RT 05 (${tahunTerpilih || '2027'})`;
 
       siapkanFormLinkRekKoran();
       pilihBulanGrafik(defaultIdx);
