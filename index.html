@@ -2563,7 +2563,7 @@
         box.innerHTML = pending.map(k => `
           <div class="p-3 bg-white border border-amber-300 rounded-xl flex flex-wrap justify-between items-center gap-2">
             <div>
-              <span class="px-2 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-extrabold rounded uppercase">${k.jenisBayar}</span>
+              <span class="px-2 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-extrabold rounded uppercase">${k.jenisBayar}</span> <span class="ml-1 px-2 py-0.5 bg-amber-100 text-amber-900 text-[10px] font-extrabold rounded">Tahun ${k.tahun}</span>
               <p class="font-extrabold text-slate-900 mt-1">${k.alamat} — ${k.nama} <span class="text-emerald-600">(Rp ${k.nominal.toLocaleString('id-ID')})</span></p>
               <p class="text-[11px] text-slate-600">Rincian: <strong>${k.rincian}</strong> • Dikirim: ${k.tanggal}</p>
               ${k.catatan ? `<p class="text-[11px] text-slate-500 italic">Catatan: ${k.catatan}</p>` : ''}
