@@ -2363,12 +2363,51 @@
       });
     }
 
-       function siapkanFormKonfirmasi3in1(res) {
+       let wargaPunyaTunggakanLama = false;
+
+    function siapkanFormKonfirmasi3in1(res) {
       const boxCek = document.getElementById('ceklistBulanKonfirmasi');
       const belumLunas = (res.riwayat || []).filter(b => !b.lunas);
       const lblPromo = document.getElementById('labelPromo1Tahun');
       const chkPromo = document.getElementById('chkPromo1Tahun');
       if (chkPromo) chkPromo.checked = false;
+
+      const catatanStr = (res.catatan && res.catatan !== '-') ? res.catatan.trim() : '';
+      const thnBerjalanNum = Number(tahunTerpilih) || 2027;
+      const matchKurang = /(?:kurang|-)\s*([0-9.,]+)\s*(k|rb|ribu)?/i.test(catatanStr);
+      const matchThn = catatanStr.match(/\b(201\d|202\d)\b/);
+      const thnTercatat = matchThn ? Number(matchThn[1]) : null;
+      const isCatatanLunas = catatanStr !== '' && !matchKurang && (
+        /lunas|deposit|lebih/i.test(catatanStr) ||
+        (thnTercatat !== null && thnTercatat >= thnBerjalanNum)
+      );
+
+      wargaPunyaTunggakanLama = (catatanStr !== '' && !isCatatanLunas);
+
+      const selJenis = document.getElementById('jenisKonfWarga');
+      if (selJenis) {
+        const optIpl = selJenis.querySelector('option[value="IPL"]');
+        const optDimuka = selJenis.querySelector('option[value="DIMUKA"]');
+        if (wargaPunyaTunggakanLama) {
+          if (optIpl) {
+            optIpl.disabled = true;
+            optIpl.text = '1. Iuran IPL Tahun Berjalan (Terkunci — Lunasi Tunggakan Dulu)';
+          }
+          if (optDimuka) {
+            optDimuka.disabled = true;
+            optDimuka.text = '2. Bayar di Muka (Terkunci — Lunasi Tunggakan Dulu)';
+          }
+        } else {
+          if (optIpl) {
+            optIpl.disabled = false;
+            optIpl.text = '1. Iuran IPL Tahun Berjalan';
+          }
+          if (optDimuka) {
+            optDimuka.disabled = false;
+            optDimuka.text = '2. Bayar di Muka (Bulan / Tahun Berikutnya)';
+          }
+        }
+      }
 
       if (belumLunas.length === 0) {
         boxCek.innerHTML = '<p class="col-span-full text-xs font-bold text-emerald-700">🎉 Seluruh bulan tahun berjalan sudah lunas! Pilih opsi "2. Bayar di Muka" di atas jika ingin membayar untuk tahun berikutnya.</p>';
@@ -2383,7 +2422,9 @@
       }
 
       const infoTunggak = document.getElementById('infoTunggakanWargaBox');
-      infoTunggak.innerText = `Catatan riwayat sebelumnya dari RT: ${res.catatan && res.catatan !== '-' ? res.catatan : 'Tidak ada catatan tunggakan lama.'}`;
+      infoTunggak.innerHTML = wargaPunyaTunggakanLama
+        ? `⚠️ <strong>Catatan Tunggakan Sebelumnya:</strong> ${catatanStr}<br><span class="text-[10px] font-normal">Sesuai tertib administrasi RT 05, silakan selesaikan tunggakan sebelumnya terlebih dahulu sebelum membayar iuran tahun berjalan.</span>`
+        : `Catatan riwayat sebelumnya dari RT: ${catatanStr || 'Tidak ada catatan tunggakan lama.'}`;
 
       const selPrg = document.getElementById('selectProgramKonfWarga');
       const listPrg = (masterData && masterData.programs) ? masterData.programs.filter(p => p.status === 'Aktif') : [];
@@ -2391,13 +2432,24 @@
         ? listPrg.map(p => `<option value="${p.id}|${p.nama}">${p.nama}</option>`).join('')
         : '<option value="">-- Belum Ada Program Aktif --</option>';
 
-      document.getElementById('jenisKonfWarga').value = belumLunas.length === 0 ? 'DIMUKA' : 'IPL';
+      if (wargaPunyaTunggakanLama) {
+        selJenis.value = 'TUNGGAKAN';
+      } else if (belumLunas.length === 0) {
+        selJenis.value = 'DIMUKA';
+      } else {
+        selJenis.value = 'IPL';
+      }
       ubahJenisKonfWarga();
       document.getElementById('nominalKonfWarga').value = '';
     }
 
-    function ubahJenisKonfWarga() {
-      const jns = document.getElementById('jenisKonfWarga').value;
+        function ubahJenisKonfWarga() {
+      const selJenis = document.getElementById('jenisKonfWarga');
+      if (wargaPunyaTunggakanLama && (selJenis.value === 'IPL' || selJenis.value === 'DIMUKA')) {
+        alert('Sesuai tertib administrasi RT 05, rumah Anda masih memiliki tunggakan sebelumnya. Silakan pilih pelunasan tunggakan terlebih dahulu.');
+        selJenis.value = 'TUNGGAKAN';
+      }
+      const jns = selJenis.value;
       document.getElementById('boxKonfIpl').classList.toggle('hidden', jns !== 'IPL');
       document.getElementById('boxKonfDimuka').classList.toggle('hidden', jns !== 'DIMUKA');
       document.getElementById('boxKonfTunggakan').classList.toggle('hidden', jns !== 'TUNGGAKAN');
