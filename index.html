@@ -152,7 +152,7 @@
         </div>
       </div>
             <div class="flex items-center gap-2 bg-white/10 p-1 rounded-2xl">
-            <select id="selectTahun" onchange="gantiTahunLaporan(this.value)" style="background-color: #172554; color: #ffffff; border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer; outline: none;">
+            <select id="selectTahun" onchange="gantiTahun(this.value)" style="background-color: #0f172a; color: #ffffff;" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border border-white/20 cursor-pointer"></select>
           <option value="2026" style="background-color: #0f172a; color: #ffffff;">📅 2026</option>
         </select>
         <button id="btnTabWarga" type="button" onclick="switchMainTab('warga')" style="cursor:pointer;" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-900 shadow">📊 Laporan Warga</button>
@@ -2564,6 +2564,24 @@
       if (btnB) btnB.className = isBendahara ? aktifTop : nonAktifTop;
     }
 
+    window.gantiTahun = function(tahunBaru) {
+      if (!tahunBaru) return;
+      tahunTerpilih = String(tahunBaru).trim();
+      localStorage.setItem('tahun_kas_rt05', tahunTerpilih);
+
+      const loader = document.getElementById('loader');
+      if (loader) loader.classList.remove('hidden');
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          initApp(data);
+        })
+        .withFailureHandler(function(err) {
+          if (loader) loader.classList.add('hidden');
+          alert('Gagal memuat data tahun ' + tahunTerpilih + ': ' + (err.message || err));
+        })
+        .getInitialData(tahunTerpilih);
+    };
 
   </script>
 </body>
