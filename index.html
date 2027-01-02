@@ -892,10 +892,19 @@
         selRumah.appendChild(opt);
       });
 
-      const selLoginWarga = document.getElementById('selectRumahLoginWarga');
+          const selLoginWarga = document.getElementById('selectRumahLoginWarga');
       if (selLoginWarga && Array.isArray(data.rumah)) {
         selLoginWarga.innerHTML = '<option value="">-- Pilih Rumah Anda --</option>' +
           data.rumah.map(r => `<option value="${r.alamat}|${r.penghuni || r.pemilik}">${r.alamat} - ${r.penghuni || r.pemilik} (${r.status})</option>`).join('');
+
+        if (dataRumahLoginAktif && window.pinWargaTerverifikasi) {
+          const optCocok = Array.from(selLoginWarga.options).find(o => o.value.startsWith(dataRumahLoginAktif.alamat + '|'));
+          if (optCocok) {
+            selLoginWarga.value = optCocok.value;
+            document.getElementById('inputPinWarga').value = window.pinWargaTerverifikasi;
+            prosesLoginIuranWarga();
+          }
+        }
       }
 
       const tabCekBtn = document.getElementById('subTabCekRumah');
@@ -2247,6 +2256,8 @@
       const hasilBox = document.getElementById('hasilIuranPrivatWarga');
 
       hasilBox.classList.add('hidden');
+      dataRumahLoginAktif = null;
+      window.pinWargaTerverifikasi = '';
       document.getElementById('inputPinWarga').value = '';
       document.getElementById('inputPinWarga').type = 'password';
       if (document.getElementById('inputPinWargaKonfirm')) {
@@ -2289,7 +2300,7 @@
       }).cekPinWarga({ alamat: alamat, tahun: tahunTerpilih });
     }
 
-    function prosesLoginIuranWarga() {
+        function prosesLoginIuranWarga() {
       const val = document.getElementById('selectRumahLoginWarga').value;
       if (!val) return alert('Pilih alamat rumah Anda terlebih dahulu!');
       const alamat = val.split('|')[0];
@@ -2309,8 +2320,12 @@
         if (!res) return alert('Data rumah tidak ditemukan.');
 
         dataRumahLoginAktif = res;
+        window.pinWargaTerverifikasi = pin;
+        modeAktivasiPinWarga = false;
+        document.getElementById('boxAktivasiPinBaru').classList.add('hidden');
+
         const namaWarga = res.penghuni || res.pemilik || 'Warga';
-        document.getElementById('judulHasilWarga').innerText = `${res.alamat} — ${namaWarga}`;
+        document.getElementById('judulHasilWarga').innerText = `${res.alamat} — ${namaWarga} (Tahun ${tahunTerpilih})`;
         document.getElementById('subHasilWarga').innerText = `Catatan RT: ${res.catatan || '-'}`;
         document.getElementById('badgeStatusHuniWarga').innerText = res.status || 'HUNI';
 
