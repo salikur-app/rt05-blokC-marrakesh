@@ -922,12 +922,20 @@
       if (tbody) tbody.innerHTML = '';
       if (!rows || rows.length === 0) return;
 
-      const headerRow = rows[0] || [];
+           const headerRow = rows[0] || [];
       const idxSembunyi = new Set();
+      const isTahun2026 = String(tahunTerpilih) === '2026';
+
       headerRow.forEach((colName, cIdx) => {
         if (cIdx > 0) {
           const nama = String(colName).trim().toLowerCase();
-          if (nama === '' || nama.includes('2025') || nama === 'jan' || nama === 'feb') {
+          if (nama === '') {
+            idxSembunyi.add(cIdx);
+          } else if (isTahun2026 && (nama.includes('2025') || nama === 'jan' || nama === 'feb')) {
+            // Khusus tahun 2026, periode dimulai dari Maret
+            idxSembunyi.add(cIdx);
+          } else if (!isTahun2026 && nama.includes('saldo')) {
+            // Untuk tahun 2027+, sembunyikan kolom "Saldo 2026" dari grafik agar tampil Jan s.d. Des penuh
             idxSembunyi.add(cIdx);
           }
         }
